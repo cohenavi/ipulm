@@ -913,6 +913,32 @@
       margin-top: 6px;
     }
 
+    .ref-block ul {
+      margin: 0;
+      padding-left: 16px;
+    }
+
+    .ref-block li {
+      margin-bottom: 5px;
+    }
+
+    .ref-block a {
+      color: inherit;
+      text-decoration: none;
+    }
+
+    .ref-block a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    .footer-disclaimer {
+      margin-top: 14px;
+      text-align: center;
+      font-size: 11.5px;
+      color: var(--text-muted);
+    }
+
     /* Responsive */
     @media (max-width: 1024px) {
       .workspace-grid {
@@ -1283,8 +1309,41 @@
             diameter increase 1.0&ndash;1.4 mm, OR attenuation progression (e.g., GGN &rarr; Part-Solid).</p>
           <p><strong>Stable / Shrinking:</strong> Below borderline thresholds or reduction in size/volume.</p>
         </div>
+        <div class="ref-block" style="grid-column: 1 / -1;">
+          <h4>Literature References</h4>
+          <ul>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/28240562/" target="_blank" rel="noopener noreferrer">MacMahon
+                H, Naidich DP, Goo JM, et al. Guidelines for Management of Incidental Pulmonary Nodules Detected on CT
+                Images: From the Fleischner Society 2017. <em>Radiology</em>. 2017;284(1):228-243.</a></li>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/28654338/" target="_blank" rel="noopener noreferrer">Bankier
+                AA, MacMahon H, Goo JM, Rubin GD, Schaefer-Prokop CM, Naidich DP. Recommendations for Measuring
+                Pulmonary Nodules at CT: A Statement from the Fleischner Society. <em>Radiology</em>.
+                2017;285(2):584-600.</a></li>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/26082159/" target="_blank" rel="noopener noreferrer">Callister
+                MEJ, Baldwin DR, Akram AR, et al. British Thoracic Society guidelines for the investigation and
+                management of pulmonary nodules. <em>Thorax</em>. 2015;70(Suppl 2):ii1-ii54.</a></li>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/19955524/" target="_blank" rel="noopener noreferrer">van
+                Klaveren RJ, Oudkerk M, Prokop M, et al. Management of lung nodules detected by volume CT scanning
+                (NELSON). <em>N Engl J Med</em>. 2009;361(23):2221-2229.</a></li>
+            <li><a href="https://pubmed.ncbi.nlm.nih.gov/13909709/" target="_blank" rel="noopener noreferrer">Schwartz
+                M. A biomathematical approach to clinical tumor growth. <em>Cancer</em>. 1961;14(6):1272-1294.</a></li>
+            <li><a href="https://www.acr.org/Clinical-Resources/Reporting-and-Data-Systems/Lung-Rads" target="_blank"
+                rel="noopener noreferrer">American College of Radiology (ACR). Lung-RADS&reg; v2022 Assessment
+                Categories and Growth Criteria.</a></li>
+          </ul>
+        </div>
       </div>
     </details>
+
+    <p class="footer-disclaimer" style="margin-top: 18px; font-size: 13.5px;">
+      Volume Doubling Time (VDT) and growth thresholds depend on consistent thin-section CT technique and may not apply
+      equally to subsolid/GGN lesions, infectious/inflammatory nodules, or patients with active malignancy.
+    </p>
+
+    <p class="footer-disclaimer">
+      Clinical decision-support aid for qualified healthcare providers. Always integrate imaging review, prior
+      comparisons, and patient preferences.
+    </p>
   </div>
 
   <script>
