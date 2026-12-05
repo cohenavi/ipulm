@@ -1,0 +1,2440 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>iPulm.com - Incidental Nodule Program</title>
+  <meta name="description"
+    content="Stateless clinical decision-support tool for longitudinal pulmonary nodule surveillance: track discovery and follow-up CT scans, diameter and volumetric changes, Volume Doubling Time (VDT), visual growth timeline, and EHR plain-text note generation." />
+  <style>
+    :root {
+      --bg-canvas: #f3f6fa;
+      --bg-surface: #ffffff;
+      --bg-subtle: #f8fafc;
+      --bg-muted: #f1f5f9;
+      --border-light: #e2e8f0;
+      --border-strong: #cbd5e1;
+
+      --text-primary: #0f172a;
+      --text-secondary: #475569;
+      --text-muted: #64748b;
+
+      --accent: #0369a1;
+      --accent-hover: #075985;
+      --accent-soft: #e0f2fe;
+      --accent-border: #bae6fd;
+
+      --low-text: #065f46;
+      --low-bg: #ecfdf5;
+      --low-border: #a7f3d0;
+      --low-dot: #10b981;
+
+      --elevated-text: #92400e;
+      --elevated-bg: #fffbeb;
+      --elevated-border: #fde68a;
+      --elevated-dot: #f59e0b;
+
+      --high-text: #9f1239;
+      --high-bg: #fff1f2;
+      --high-border: #fecdd3;
+      --high-dot: #e11d48;
+
+      --radius-sm: 6px;
+      --radius-md: 10px;
+      --radius-lg: 14px;
+      --shadow-sm: 0 1px 2px rgba(15, 23, 42, 0.05);
+      --shadow-md: 0 4px 12px rgba(15, 23, 42, 0.06), 0 1px 3px rgba(15, 23, 42, 0.04);
+
+      --font-sans: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+      --font-mono: ui-monospace, SFMono-Regular, "SF Mono", Menlo, Consolas, "Liberation Mono", monospace;
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      -webkit-text-size-adjust: 100%;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      background-color: var(--bg-canvas);
+      color: var(--text-primary);
+      font-family: var(--font-sans);
+      font-size: 14px;
+      line-height: 1.5;
+      -webkit-font-smoothing: antialiased;
+    }
+
+    .app-shell {
+      max-width: 1360px;
+      margin: 0 auto;
+      padding: 18px 20px 40px;
+    }
+
+    /* Header */
+    .app-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 16px 20px;
+      margin-bottom: 18px;
+      box-shadow: var(--shadow-sm);
+    }
+
+    .brand-group {
+      display: flex;
+      align-items: center;
+      gap: 13px;
+      min-width: 0;
+    }
+
+    .brand-mark {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
+      color: #ffffff;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.2);
+    }
+
+    .brand-title {
+      margin: 0;
+      font-size: 18px;
+      font-weight: 700;
+      letter-spacing: -0.015em;
+      color: var(--text-primary);
+      line-height: 1.25;
+    }
+
+    .brand-subtitle {
+      margin: 2px 0 0;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .header-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .privacy-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 11px;
+      border-radius: 999px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      color: var(--text-secondary);
+      font-size: 12px;
+      font-weight: 500;
+    }
+
+    .privacy-icon {
+      color: var(--low-dot);
+      flex-shrink: 0;
+    }
+
+    /* Buttons */
+    .btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 7px;
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: var(--radius-sm);
+      border: 1px solid transparent;
+      cursor: pointer;
+      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
+      line-height: 1.2;
+      white-space: nowrap;
+    }
+
+    .btn:active {
+      transform: translateY(1px);
+    }
+
+    .btn:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    .btn-primary {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .btn-primary:hover {
+      background: var(--accent-hover);
+      border-color: var(--accent-hover);
+    }
+
+    .btn-secondary {
+      background: var(--bg-surface);
+      color: var(--text-primary);
+      border-color: var(--border-strong);
+    }
+
+    .btn-secondary:hover {
+      background: var(--bg-muted);
+    }
+
+    .btn-reset {
+      background: #fff1f2;
+      color: #be123c;
+      border-color: #fecdd3;
+    }
+
+    .btn-reset:hover {
+      background: #ffe4e6;
+      border-color: #fda4af;
+    }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--accent);
+      padding: 5px 9px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-ghost:hover {
+      background: var(--accent-soft);
+    }
+
+    .btn-danger-ghost {
+      background: transparent;
+      color: #be123c;
+      padding: 4px 8px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+
+    .btn-danger-ghost:hover {
+      background: #fff1f2;
+    }
+
+    .btn-add-followup {
+      width: 100%;
+      padding: 12px 16px;
+      border-radius: var(--radius-md);
+      background: var(--accent-soft);
+      color: var(--accent);
+      border: 1.5px dashed var(--accent-border);
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+
+    .btn-add-followup:hover {
+      background: #bae6fd;
+      border-color: var(--accent);
+      color: var(--accent-hover);
+    }
+
+    /* Main 2-column layout */
+    .workspace-grid {
+      display: grid;
+      grid-template-columns: minmax(370px, 500px) minmax(0, 1fr);
+      gap: 18px;
+      align-items: start;
+    }
+
+    .panel-stack {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      min-width: 0;
+    }
+
+    .sticky-column {
+      position: sticky;
+      top: 16px;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      box-shadow: var(--shadow-sm);
+      overflow: hidden;
+    }
+
+    .card.is-baseline {
+      border-color: var(--accent-border);
+    }
+
+    .card.has-warning {
+      border-color: var(--elevated-border);
+    }
+
+    .card-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      flex-wrap: wrap;
+    }
+
+    .card.is-baseline .card-header {
+      background: linear-gradient(180deg, #f0f9ff 0%, #f8fafc 100%);
+      border-bottom-color: var(--accent-border);
+    }
+
+    .card-header-left {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .scan-index-pill {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      height: 22px;
+      padding: 0 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: 0.03em;
+      text-transform: uppercase;
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      border: 1px solid var(--border-light);
+      flex-shrink: 0;
+    }
+
+    .card.is-baseline .scan-index-pill {
+      background: var(--accent);
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+
+    .card-title {
+      margin: 0;
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .card-body {
+      padding: 16px;
+    }
+
+    /* Form Controls */
+    .form-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 12px;
+    }
+
+    .form-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      min-width: 0;
+    }
+
+    .form-field.span-2 {
+      grid-column: span 2;
+    }
+
+    .field-label-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+    }
+
+    .field-label {
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-secondary);
+    }
+
+    .field-hint {
+      font-size: 11px;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .form-input,
+    .form-select {
+      width: 100%;
+      height: 36px;
+      padding: 0 10px;
+      font-family: inherit;
+      font-size: 13.5px;
+      color: var(--text-primary);
+      background: var(--bg-surface);
+      border: 1px solid var(--border-strong);
+      border-radius: var(--radius-sm);
+      transition: border-color 0.15s ease, box-shadow 0.15s ease;
+    }
+
+    .form-input.mono {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .form-input:focus,
+    .form-select:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14);
+    }
+
+    .form-select:disabled {
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      cursor: not-allowed;
+    }
+
+    .form-input.is-invalid {
+      border-color: var(--high-dot);
+      background: #fffafb;
+    }
+
+    .form-input::placeholder {
+      color: #94a3b8;
+    }
+
+    .input-with-unit {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .input-with-unit .form-input {
+      padding-right: 44px;
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: var(--text-muted);
+      pointer-events: none;
+      font-family: var(--font-mono);
+    }
+
+    .axis-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 8px;
+    }
+
+    .axis-sublabel {
+      display: block;
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 3px;
+    }
+
+    /* Inline Delta Strip inside Follow-Up Cards */
+    .scan-delta-strip {
+      margin-top: 12px;
+      padding: 10px 12px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px 14px;
+      font-size: 12px;
+    }
+
+    .scan-delta-metrics {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px 16px;
+      font-family: var(--font-mono);
+      font-size: 12px;
+      color: var(--text-primary);
+    }
+
+    .delta-item-label {
+      color: var(--text-muted);
+      font-family: var(--font-sans);
+      font-weight: 600;
+      font-size: 11px;
+      margin-right: 4px;
+    }
+
+    .inline-warning {
+      margin-top: 10px;
+      padding: 8px 10px;
+      border-radius: var(--radius-sm);
+      background: var(--elevated-bg);
+      border: 1px solid var(--elevated-border);
+      color: var(--elevated-text);
+      font-size: 12px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    /* Status Badges */
+    .status-badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11.5px;
+      font-weight: 700;
+      line-height: 1.3;
+      white-space: nowrap;
+      border: 1px solid transparent;
+    }
+
+    .status-dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      flex-shrink: 0;
+    }
+
+    .status-low {
+      background: var(--low-bg);
+      color: var(--low-text);
+      border-color: var(--low-border);
+    }
+
+    .status-low .status-dot {
+      background: var(--low-dot);
+    }
+
+    .status-elevated {
+      background: var(--elevated-bg);
+      color: var(--elevated-text);
+      border-color: var(--elevated-border);
+    }
+
+    .status-elevated .status-dot {
+      background: var(--elevated-dot);
+    }
+
+    .status-high {
+      background: var(--high-bg);
+      color: var(--high-text);
+      border-color: var(--high-border);
+    }
+
+    .status-high .status-dot {
+      background: var(--high-dot);
+    }
+
+    .status-neutral {
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      border-color: var(--border-light);
+    }
+
+    .status-neutral .status-dot {
+      background: var(--text-muted);
+    }
+
+    /* Summary KPI Grid */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 10px;
+    }
+
+    .kpi-tile {
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-md);
+      padding: 11px 12px;
+      min-width: 0;
+    }
+
+    .kpi-label {
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-value {
+      font-family: var(--font-mono);
+      font-size: 17px;
+      font-weight: 700;
+      color: var(--text-primary);
+      line-height: 1.2;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .kpi-sub {
+      margin-top: 3px;
+      font-size: 11.5px;
+      color: var(--text-secondary);
+      font-family: var(--font-mono);
+    }
+
+    .interpretation-banner {
+      margin-top: 12px;
+      padding: 11px 14px;
+      border-radius: var(--radius-md);
+      border: 1px solid var(--border-light);
+      background: var(--bg-subtle);
+      font-size: 13px;
+      color: var(--text-primary);
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+    }
+
+    .interpretation-banner.is-low {
+      background: var(--low-bg);
+      border-color: var(--low-border);
+      color: var(--low-text);
+    }
+
+    .interpretation-banner.is-elevated {
+      background: var(--elevated-bg);
+      border-color: var(--elevated-border);
+      color: var(--elevated-text);
+    }
+
+    .interpretation-banner.is-high {
+      background: var(--high-bg);
+      border-color: var(--high-border);
+      color: var(--high-text);
+    }
+
+    /* Chart & Timeline */
+    .chart-controls {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .segmented-toggle {
+      display: inline-flex;
+      background: var(--bg-muted);
+      padding: 2px;
+      border-radius: var(--radius-sm);
+      border: 1px solid var(--border-light);
+    }
+
+    .segmented-btn {
+      border: none;
+      background: transparent;
+      color: var(--text-secondary);
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 600;
+      padding: 4px 10px;
+      border-radius: 4px;
+      cursor: pointer;
+      transition: background-color 0.12s ease, color 0.12s ease;
+    }
+
+    .segmented-btn.active {
+      background: var(--bg-surface);
+      color: var(--accent);
+      box-shadow: var(--shadow-sm);
+    }
+
+    .svg-chart-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .svg-chart {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Longitudinal Comparison Table */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+    }
+
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 12px;
+      table-layout: auto;
+    }
+
+    .data-table th {
+      text-align: left;
+      padding: 8px 8px;
+      font-size: 10.5px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.03em;
+      color: var(--text-muted);
+      background: var(--bg-subtle);
+      border-bottom: 1px solid var(--border-light);
+    }
+
+    .data-table td {
+      padding: 8px 8px;
+      border-bottom: 1px solid var(--border-light);
+      vertical-align: top;
+      color: var(--text-primary);
+    }
+
+    .data-table tr:last-child td {
+      border-bottom: none;
+    }
+
+    .mono-cell {
+      font-family: var(--font-mono);
+      font-variant-numeric: tabular-nums;
+    }
+
+    .sub-metric {
+      display: block;
+      font-size: 11px;
+      color: var(--text-muted);
+      margin-top: 2px;
+    }
+
+    .tag-est {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--bg-muted);
+      color: var(--text-muted);
+      margin-left: 4px;
+      vertical-align: middle;
+      font-family: var(--font-sans);
+    }
+
+    .tag-meas {
+      display: inline-block;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 1px 5px;
+      border-radius: 4px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      margin-left: 4px;
+      vertical-align: middle;
+      font-family: var(--font-sans);
+    }
+
+    /* EHR Note Generator */
+    .note-toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .copied-toast {
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--low-text);
+      background: var(--low-bg);
+      border: 1px solid var(--low-border);
+      padding: 4px 9px;
+      border-radius: 999px;
+      opacity: 0;
+      transition: opacity 0.18s ease;
+      pointer-events: none;
+    }
+
+    .copied-toast.visible {
+      opacity: 1;
+    }
+
+    .epic-textarea {
+      width: 100%;
+      min-height: 250px;
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 12.5px;
+      line-height: 1.55;
+      color: var(--text-primary);
+      background: var(--bg-subtle);
+      border: 1.5px solid var(--border-strong);
+      border-radius: var(--radius-md);
+      padding: 13px 14px;
+      resize: vertical;
+      white-space: pre-wrap;
+      overflow-wrap: break-word;
+    }
+
+    .epic-textarea:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14);
+    }
+
+    .note-status-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-top: 8px;
+      font-size: 11.5px;
+      color: var(--text-muted);
+      flex-wrap: wrap;
+    }
+
+    /* Empty state */
+    .empty-prompt {
+      padding: 22px 16px;
+      border-radius: var(--radius-md);
+      background: var(--bg-subtle);
+      border: 1px dashed var(--border-strong);
+      color: var(--text-secondary);
+      text-align: center;
+      font-size: 13px;
+    }
+
+    .empty-prompt strong {
+      color: var(--text-primary);
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+
+    /* Reference Drawer */
+    .reference-drawer {
+      margin-top: 18px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      overflow: hidden;
+      opacity: 0.85;
+      transition: opacity 0.15s ease, background-color 0.2s ease;
+    }
+
+    .reference-drawer:hover,
+    .reference-drawer[open] {
+      opacity: 1;
+      background: var(--bg-surface);
+    }
+
+    .reference-drawer summary {
+      list-style: none;
+      cursor: pointer;
+      padding: 11px 38px;
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 10px;
+      font-size: 13px;
+      font-weight: 600;
+      color: var(--text-secondary);
+      user-select: none;
+    }
+
+    .reference-drawer summary::-webkit-details-marker {
+      display: none;
+    }
+
+    .drawer-chevron {
+      position: absolute;
+      right: 16px;
+      transition: transform 0.2s ease;
+      color: var(--text-muted);
+    }
+
+    .reference-drawer[open] .drawer-chevron {
+      transform: rotate(180deg);
+    }
+
+    .reference-content {
+      padding: 16px 20px 20px;
+      border-top: 1px solid var(--border-light);
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 16px;
+      font-size: 12.5px;
+      color: var(--text-secondary);
+    }
+
+    .ref-block h4 {
+      margin: 0 0 6px;
+      font-size: 12.5px;
+      font-weight: 700;
+      color: var(--text-primary);
+    }
+
+    .ref-block p {
+      margin: 0 0 6px;
+    }
+
+    .ref-code {
+      display: block;
+      font-family: var(--font-mono);
+      font-size: 11.5px;
+      background: var(--bg-subtle);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-sm);
+      padding: 7px 9px;
+      color: var(--text-primary);
+      margin-top: 6px;
+    }
+
+    /* Responsive */
+    @media (max-width: 1024px) {
+      .workspace-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .sticky-column {
+        position: static;
+      }
+
+      .reference-content {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (max-width: 640px) {
+      .app-shell {
+        padding: 12px 12px 32px;
+      }
+
+      .kpi-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+
+      .form-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .form-field.span-2 {
+        grid-column: span 1;
+      }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="app-shell">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="brand-group">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+            stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 17l6-6 4 4 8-8" />
+            <path d="M17 7h4v4" />
+            <circle cx="9" cy="11" r="1.5" fill="currentColor" stroke="none" />
+            <circle cx="13" cy="15" r="1.5" fill="currentColor" stroke="none" />
+          </svg>
+        </div>
+        <div>
+          <h1 class="brand-title">iPulm.com - Incidental Nodule Program</h1>
+          <p class="brand-subtitle">Longitudinal CT surveillance, diameter &amp; volumetric change analysis, and Volume
+            Doubling Time (VDT)</p>
+        </div>
+      </div>
+
+      <div class="header-actions">
+        <span class="privacy-badge"
+          title="All calculations run locally in memory. Nothing is saved or sent over the network.">
+          <svg class="privacy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+            stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
+            <path d="M9 12l2 2 4-4" />
+          </svg>
+          No PHI Stored or Transmitted
+        </span>
+        <button type="button" class="btn btn-reset" id="btnReset">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
+            <path d="M3 3v5h5" />
+          </svg>
+          Reset / New Patient
+        </button>
+        <div id="resetConfirmGroup" style="display: none; align-items: center; gap: 6px;">
+          <span style="font-size: 12.5px; font-weight: 600; color: var(--text-primary);">Are You Sure?</span>
+          <button type="button" id="resetConfirmYes" class="btn btn-reset" style="padding: 6px 8px;" aria-label="Yes"
+            title="Yes">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <polyline points="20 6 9 17 4 12" />
+            </svg>
+          </button>
+          <button type="button" id="resetConfirmNo" class="btn btn-secondary" style="padding: 6px 8px;" aria-label="No"
+            title="No">
+            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <line x1="18" y1="6" x2="6" y2="18" />
+              <line x1="6" y1="6" x2="18" y2="18" />
+            </svg>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Workspace -->
+    <main class="workspace-grid">
+      <!-- Left Column: Discovery & Dynamic Follow-Up Scans -->
+      <section class="panel-stack" aria-label="CT Scan Inputs">
+        <!-- Baseline Discovery Card -->
+        <div class="card is-baseline" id="baselineCard">
+          <div class="card-header">
+            <div class="card-header-left">
+              <span class="scan-index-pill">Baseline</span>
+              <h2 class="card-title">Discovery CT</h2>
+            </div>
+            <span class="field-hint" id="baselineVolPreview">Est. Vol: &mdash;</span>
+          </div>
+          <div class="card-body">
+            <div class="form-grid" id="baselineForm">
+              <div class="form-field">
+                <label class="field-label" for="base-date">Discovery Date</label>
+                <input type="date" id="base-date" class="form-input mono" data-scan="baseline" data-field="date" />
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="base-type">Nodule Attenuation</label>
+                <select id="base-type" class="form-select" data-scan="baseline" data-field="type">
+                  <option value="Solid">Solid</option>
+                  <option value="Part-Solid">Part-Solid</option>
+                  <option value="Ground-Glass (GGN)">Ground-Glass (GGN)</option>
+                </select>
+              </div>
+
+              <div class="form-field span-2">
+                <div class="field-label-row">
+                  <label class="field-label">Dimensions (Long &times; Short &times; Optional 3rd Axis)</label>
+                  <span class="field-hint" id="base-mean-hint">Mean: &mdash;</span>
+                </div>
+                <div class="axis-row">
+                  <div>
+                    <label class="axis-sublabel" for="base-long">Long Axis</label>
+                    <div class="input-with-unit">
+                      <input type="number" id="base-long" class="form-input mono" min="0" step="0.1"
+                        data-scan="baseline" data-field="longAxis" />
+                      <span class="input-unit">mm</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="axis-sublabel" for="base-short">Short Axis</label>
+                    <div class="input-with-unit">
+                      <input type="number" id="base-short" class="form-input mono" min="0" step="0.1"
+                        data-scan="baseline" data-field="shortAxis" />
+                      <span class="input-unit">mm</span>
+                    </div>
+                  </div>
+                  <div>
+                    <label class="axis-sublabel" for="base-third">3rd Axis (Optional)</label>
+                    <div class="input-with-unit">
+                      <input type="number" id="base-third" class="form-input mono" min="0" step="0.1"
+                        placeholder="For vol." data-scan="baseline" data-field="thirdAxis" />
+                      <span class="input-unit">mm</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              <div class="form-field" id="base-solid-wrap" style="display:none;">
+                <label class="field-label" for="base-solid">Solid Component</label>
+                <div class="input-with-unit">
+                  <input type="number" id="base-solid" class="form-input mono" min="0" step="0.1" data-scan="baseline"
+                    data-field="solidComponent" />
+                  <span class="input-unit">mm</span>
+                </div>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="base-loc">Location (Lobe)</label>
+                <select id="base-loc" class="form-select" data-scan="baseline" data-field="location">
+                  <option value="">Unspecified</option>
+                  <option value="RUL">RUL (Right Upper)</option>
+                  <option value="RML">RML (Right Middle)</option>
+                  <option value="RLL">RLL (Right Lower)</option>
+                  <option value="LUL">LUL (Left Upper)</option>
+                  <option value="LLL">LLL (Left Lower)</option>
+                </select>
+              </div>
+
+              <div class="form-field">
+                <label class="field-label" for="base-morph">Morphology / Margins</label>
+                <select id="base-morph" class="form-select" data-scan="baseline" data-field="morphology">
+                  <option value="Smooth">Smooth</option>
+                  <option value="Lobulated">Lobulated</option>
+                  <option value="Spiculated">Spiculated</option>
+                  <option value="Irregular">Irregular</option>
+                  <option value="Calcified">Calcified</option>
+                  <option value="Cavitary">Cavitary</option>
+                </select>
+              </div>
+
+              <div class="form-field span-2">
+                <label class="field-label" for="base-notes">Clinical Notes (Optional)</label>
+                <input type="text" id="base-notes" class="form-input" data-scan="baseline" data-field="notes" />
+              </div>
+            </div>
+            <div id="base-axis-warning" class="inline-warning" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Dynamic Follow-Up Cards Container -->
+        <div id="followupsContainer" class="panel-stack"></div>
+
+        <!-- Add Follow-Up Button -->
+        <button type="button" class="btn btn-add-followup" id="btnAddFollowup">
+          <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"
+            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <line x1="12" y1="5" x2="12" y2="19" />
+            <line x1="5" y1="12" x2="19" y2="12" />
+          </svg>
+          Add Follow-Up CT
+        </button>
+      </section>
+
+      <!-- Right Column: Analytics, Chart, Comparison Table & EHR Note -->
+      <section class="panel-stack sticky-column" aria-label="Longitudinal Analysis">
+        <!-- Overall Summary Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <h2 class="card-title">Longitudinal Growth Summary</h2>
+            </div>
+            <div id="overallStatusBadge">
+              <span class="status-badge status-neutral"><span class="status-dot"></span>Awaiting Data</span>
+            </div>
+          </div>
+          <div class="card-body">
+            <div class="kpi-grid" id="kpiGrid">
+              <div class="kpi-tile">
+                <div class="kpi-label">Total Follow-Up</div>
+                <div class="kpi-value" id="kpiElapsed">&mdash;</div>
+                <div class="kpi-sub" id="kpiScansCount">Baseline only</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Diameter Change</div>
+                <div class="kpi-value" id="kpiDiamDelta">&mdash;</div>
+                <div class="kpi-sub" id="kpiDiamPct">vs. Discovery</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Volume Change</div>
+                <div class="kpi-value" id="kpiVolDelta">&mdash;</div>
+                <div class="kpi-sub" id="kpiVolPct">vs. Discovery</div>
+              </div>
+              <div class="kpi-tile">
+                <div class="kpi-label">Volume Doubling Time</div>
+                <div class="kpi-value" id="kpiVdt">&mdash;</div>
+                <div class="kpi-sub" id="kpiVdtSub">Baseline &rarr; Latest</div>
+              </div>
+            </div>
+            <div id="interpretationBanner" class="interpretation-banner" style="display:none;"></div>
+          </div>
+        </div>
+
+        <!-- Visual Timeline / Growth Chart Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <h2 class="card-title">Surveillance Trajectory</h2>
+            </div>
+            <div class="chart-controls">
+              <div class="segmented-toggle" role="tablist" aria-label="Chart Metric">
+                <button type="button" class="segmented-btn active" id="chartModeDiam"
+                  data-chart-mode="diameter">Diameter (mm)</button>
+                <button type="button" class="segmented-btn" id="chartModeVol" data-chart-mode="volume">Volume
+                  (mm&sup3;)</button>
+              </div>
+            </div>
+          </div>
+          <div class="card-body">
+            <div id="chartContainer" class="svg-chart-wrap">
+              <div class="empty-prompt">
+                <strong>No Longitudinal Trajectory Yet</strong>
+                Enter a Discovery Date and nodule diameter (or volume), then add one or more Follow-Up CTs to visualize
+                size and volumetric progression over time.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Interval Comparison Table Card -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <h2 class="card-title">Scan-by-Scan Volumetric &amp; Size Comparison</h2>
+            </div>
+            <button type="button" class="btn btn-ghost" id="btnSortScans" style="display:none;">Sort
+              Chronologically</button>
+          </div>
+          <div class="card-body" style="padding:0;">
+            <div id="comparisonTableWrap" class="table-wrap">
+              <div style="padding:16px;">
+                <div class="empty-prompt">
+                  <strong>No Follow-Up Comparisons</strong>
+                  Add a follow-up CT scan to compare diameter changes, volumetric changes, and VDT against both the
+                  prior scan and baseline discovery.
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- EHR Plain-Text Note Generator -->
+        <div class="card">
+          <div class="card-header">
+            <div class="card-header-left">
+              <h2 class="card-title">EHR Plain-Text Surveillance Note</h2>
+            </div>
+            <div class="note-toolbar">
+              <span class="copied-toast" id="copiedToast" role="status" aria-live="polite">Copied to clipboard</span>
+              <button type="button" class="btn btn-primary" id="btnCopyNote">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
+                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+                </svg>
+                Copy Note
+              </button>
+            </div>
+          </div>
+          <div class="card-body">
+            <textarea id="ehrNoteTextarea" class="epic-textarea" readonly spellcheck="false"
+              aria-label="Generated EHR plain-text surveillance note"
+              placeholder="Enter patient and nodule data on the left to generate a plain-text clinical note ready for EHR..."></textarea>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Clinical Reference Drawer -->
+    <details class="reference-drawer">
+      <summary>
+        <span>Clinical Formulas &amp; Growth Threshold Reference (Fleischner 2017 / NELSON / BTS)</span>
+        <svg class="drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+          <polyline points="6 9 12 15 18 9" />
+        </svg>
+      </summary>
+      <div class="reference-content">
+        <div class="ref-block">
+          <h4>Mean Diameter &amp; 3-Axis Volume Calculation</h4>
+          <p>Mean axial diameter is calculated from the long (<em>L</em>) and short (<em>S</em>) axes per Fleischner
+            2017 convention. When a 3rd axis (<em>Z</em>) is provided (and direct volumetry is left blank), volume is
+            calculated as a tri-axial ellipsoid:</p>
+          <code class="ref-code">Mean d = (L + S) / 2<br />V_ellipsoid = (&pi; / 6) &times; L &times; S &times; Z</code>
+        </div>
+        <div class="ref-block">
+          <h4>Volume Doubling Time (VDT)</h4>
+          <p>Calculated for positive growth intervals (&Delta;t in days, V&sub2; &gt; V&sub1;) using the exponential
+            Schwartz growth model:</p>
+          <code class="ref-code">VDT (days) = (&Delta;t &times; ln 2) / ln(V&sub2; / V&sub1;)</code>
+          <p style="margin-top:6px;">Malignant solid nodules typically exhibit VDT &lt; 400 days (often 30&ndash;400 d).
+            Subsolid/GGN lesions may grow more indolently.</p>
+        </div>
+        <div class="ref-block">
+          <h4>Growth Classification Thresholds</h4>
+          <p><strong>Significant Growth (High Concern):</strong> VDT &lt; 400 d, OR volume increase &ge; 25%, OR mean
+            diameter increase &ge; 1.5 mm (or solid component &ge; 1.5 mm).</p>
+          <p><strong>Indeterminate / Borderline:</strong> VDT 400&ndash;600 d, OR volume increase 15%&ndash;24.9%, OR
+            diameter increase 1.0&ndash;1.4 mm, OR attenuation progression (e.g., GGN &rarr; Part-Solid).</p>
+          <p><strong>Stable / Shrinking:</strong> Below borderline thresholds or reduction in size/volume.</p>
+        </div>
+      </div>
+    </details>
+  </div>
+
+  <script>
+    (function () {
+      'use strict';
+
+      // In-memory state only — zero persistence, zero network calls
+      let nextFollowupId = 1;
+      let chartMode = 'diameter'; // 'diameter' | 'volume'
+
+      let state = createInitialState();
+
+      function createInitialState() {
+        return {
+          baseline: {
+            id: 'baseline',
+            date: '',
+            type: 'Solid',
+            longAxis: '',
+            shortAxis: '',
+            thirdAxis: '',
+            solidComponent: '',
+            volume: '',
+            location: '',
+            morphology: 'Smooth',
+            notes: ''
+          },
+          followups: []
+        };
+      }
+
+      // --- Math & Clinical Helpers ---
+
+      function parseNum(val) {
+        if (val === '' || val === null || val === undefined) return null;
+        const n = Number(val);
+        return Number.isFinite(n) && n >= 0 ? n : null;
+      }
+
+      function getAxisValidationError(scan) {
+        const l = parseNum(scan.longAxis);
+        const s = parseNum(scan.shortAxis);
+        const z = parseNum(scan.thirdAxis);
+        if (l === null || l <= 0) return null;
+        const issues = [];
+        if (s !== null && s > l) issues.push(`Short Axis (${s.toFixed(1)} mm)`);
+        if (z !== null && z > l) issues.push(`3rd Axis (${z.toFixed(1)} mm)`);
+        if (issues.length === 0) return null;
+        return `Long Axis (${l.toFixed(1)} mm) must be equal to or larger than ${issues.join(' and ')}.`;
+      }
+
+      function getEffectiveDiameter(scan) {
+        const l = parseNum(scan.longAxis);
+        const s = parseNum(scan.shortAxis);
+        if (l !== null && s !== null && l > 0 && s > 0) {
+          return (l + s) / 2;
+        }
+        if (l !== null && l > 0) return l;
+        if (s !== null && s > 0) return s;
+        return null;
+      }
+
+      function formatAxesString(scan) {
+        const l = parseNum(scan.longAxis);
+        const s = parseNum(scan.shortAxis);
+        const z = parseNum(scan.thirdAxis);
+        if (l !== null && s !== null && z !== null && l > 0 && s > 0 && z > 0) {
+          return `${l.toFixed(1)} × ${s.toFixed(1)} × ${z.toFixed(1)} mm`;
+        }
+        if (l !== null && s !== null && l > 0 && s > 0) {
+          return `${l.toFixed(1)} × ${s.toFixed(1)} mm`;
+        }
+        if (l !== null && l > 0) return `${l.toFixed(1)} mm (L)`;
+        return null;
+      }
+
+      function getEffectiveVolume(scan) {
+        const l = parseNum(scan.longAxis);
+        const s = parseNum(scan.shortAxis);
+        const z = parseNum(scan.thirdAxis);
+        if (l !== null && s !== null && z !== null && l > 0 && s > 0 && z > 0) {
+          return { value: (Math.PI / 6) * l * s * z, isEstimated: true };
+        }
+        return { value: null, isEstimated: true };
+      }
+
+      function parseDateUTC(dateStr) {
+        if (!dateStr) return null;
+        const parts = dateStr.split('-');
+        if (parts.length !== 3) return null;
+        const y = Number(parts[0]), m = Number(parts[1]) - 1, d = Number(parts[2]);
+        const dt = new Date(Date.UTC(y, m, d));
+        return Number.isNaN(dt.getTime()) ? null : dt;
+      }
+
+      function daysBetween(dateStrA, dateStrB) {
+        const a = parseDateUTC(dateStrA);
+        const b = parseDateUTC(dateStrB);
+        if (!a || !b) return null;
+        return Math.round((b.getTime() - a.getTime()) / 86400000);
+      }
+
+      function formatDaysMonths(days) {
+        if (days === null || days === undefined) return '—';
+        const months = days / 30.4375;
+        return `${days} d (${months.toFixed(1)} mo)`;
+      }
+
+      function formatDateDisplay(dateStr) {
+        const dt = parseDateUTC(dateStr);
+        if (!dt) return 'No date';
+        const months = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+        return `${months[dt.getUTCMonth()]} ${dt.getUTCDate()}, ${dt.getUTCFullYear()}`;
+      }
+
+      function formatSigned(val, decimals, unit) {
+        if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+        const sign = val > 0 ? '+' : '';
+        return `${sign}${val.toFixed(decimals)}${unit ? ' ' + unit : ''}`;
+      }
+
+      function formatPct(val) {
+        if (val === null || val === undefined || !Number.isFinite(val)) return '—';
+        const sign = val > 0 ? '+' : '';
+        return `${sign}${val.toFixed(1)}%`;
+      }
+
+      function calcVDT(v1, v2, days) {
+        if (v1 === null || v2 === null || days === null || days <= 0 || v1 <= 0 || v2 <= 0) {
+          return null;
+        }
+        if (v2 <= v1) {
+          return Infinity; // Stable or shrinking
+        }
+        const ratio = v2 / v1;
+        if (ratio <= 1.0001) return Infinity;
+        return (days * Math.LN2) / Math.log(ratio);
+      }
+
+      const ATTENUATION_RANK = {
+        'Ground-Glass (GGN)': 1,
+        'Part-Solid': 2,
+        'Solid': 3
+      };
+
+      function compareScans(refScan, curScan) {
+        const days = daysBetween(refScan.date, curScan.date);
+        const d1 = getEffectiveDiameter(refScan);
+        const d2 = getEffectiveDiameter(curScan);
+        const v1Obj = getEffectiveVolume(refScan);
+        const v2Obj = getEffectiveVolume(curScan);
+
+        const diamDelta = (d1 !== null && d2 !== null) ? d2 - d1 : null;
+        const diamPct = (d1 !== null && d2 !== null && d1 > 0) ? ((d2 - d1) / d1) * 100 : null;
+
+        const volDelta = (v1Obj.value !== null && v2Obj.value !== null) ? v2Obj.value - v1Obj.value : null;
+        const volPct = (v1Obj.value !== null && v2Obj.value !== null && v1Obj.value > 0)
+          ? ((v2Obj.value - v1Obj.value) / v1Obj.value) * 100
+          : null;
+
+        const s1 = refScan.type === 'Part-Solid' ? parseNum(refScan.solidComponent) : null;
+        const s2 = curScan.type === 'Part-Solid' ? parseNum(curScan.solidComponent) : null;
+        const solidDelta = (s1 !== null && s2 !== null) ? s2 - s1 : null;
+
+        const vdt = calcVDT(v1Obj.value, v2Obj.value, days);
+        const attenuationIncreased = (ATTENUATION_RANK[curScan.type] || 0) > (ATTENUATION_RANK[refScan.type] || 0);
+
+        const status = classifyGrowth({
+          diamDelta,
+          volPct,
+          solidDelta,
+          vdt,
+          attenuationIncreased,
+          days,
+          hasData: (diamDelta !== null || volDelta !== null)
+        });
+
+        return {
+          days,
+          d1,
+          d2,
+          diamDelta,
+          diamPct,
+          v1: v1Obj.value,
+          v2: v2Obj.value,
+          v1Est: v1Obj.isEstimated,
+          v2Est: v2Obj.isEstimated,
+          volDelta,
+          volPct,
+          s1,
+          s2,
+          solidDelta,
+          vdt,
+          attenuationIncreased,
+          status
+        };
+      }
+
+      function classifyGrowth({ diamDelta, volPct, solidDelta, vdt, attenuationIncreased, days, hasData }) {
+        if (!hasData) {
+          return { level: 'neutral', label: 'Incomplete', reason: 'Enter diameter or volume to calculate change.' };
+        }
+        if (days !== null && days <= 0) {
+          return { level: 'elevated', label: 'Check Date', reason: 'Follow-up date is on or before reference scan date.' };
+        }
+
+        const highTriggers = [];
+        if (vdt !== null && Number.isFinite(vdt) && vdt > 0 && vdt < 400) {
+          highTriggers.push(`rapid VDT (${Math.round(vdt)} d < 400 d)`);
+        }
+        if (volPct !== null && volPct >= 25) {
+          highTriggers.push(`volume increase ${formatPct(volPct)} (>=25%)`);
+        }
+        if (diamDelta !== null && diamDelta >= 1.5) {
+          highTriggers.push(`diameter increase ${formatSigned(diamDelta, 1, 'mm')} (>=1.5 mm)`);
+        }
+        if (solidDelta !== null && solidDelta >= 1.5) {
+          highTriggers.push(`solid component increase ${formatSigned(solidDelta, 1, 'mm')}`);
+        }
+
+        if (highTriggers.length > 0) {
+          return {
+            level: 'high',
+            label: 'Significant Growth',
+            reason: `Meets significant growth criteria: ${highTriggers.join('; ')}. Consider PET/CT, tissue sampling, or multidisciplinary thoracic oncology review.`,
+            noteReason: `Meets significant growth criteria: ${highTriggers.join('; ')}.`
+          };
+        }
+
+        const borderTriggers = [];
+        if (vdt !== null && Number.isFinite(vdt) && vdt >= 400 && vdt <= 600) {
+          borderTriggers.push(`indeterminate VDT (${Math.round(vdt)} d)`);
+        }
+        if (volPct !== null && volPct >= 15 && volPct < 25) {
+          borderTriggers.push(`borderline volume change (${formatPct(volPct)})`);
+        }
+        if (diamDelta !== null && diamDelta >= 1.0 && diamDelta < 1.5) {
+          borderTriggers.push(`borderline diameter change (${formatSigned(diamDelta, 1, 'mm')})`);
+        }
+        if (attenuationIncreased) {
+          borderTriggers.push('increased attenuation / new solid component');
+        }
+
+        if (borderTriggers.length > 0) {
+          return {
+            level: 'elevated',
+            label: 'Indeterminate',
+            reason: `Borderline change noted: ${borderTriggers.join('; ')}. Short-interval follow-up CT (e.g., 3 months) may be warranted to confirm stability vs. true growth.`
+          };
+        }
+
+        if ((volPct !== null && volPct <= -15) || (diamDelta !== null && diamDelta <= -1.5)) {
+          return {
+            level: 'low',
+            label: 'Decreasing / Resolving',
+            reason: 'Nodule demonstrates interval reduction in size/volume.'
+          };
+        }
+
+        return {
+          level: 'low',
+          label: 'Stable',
+          reason: 'No significant interval growth detected (within expected measurement variability).'
+        };
+      }
+
+      // --- Chronological Ordering & Validation ---
+
+      function getChronologicalSeries() {
+        const base = state.baseline;
+        const indexedFollowups = state.followups.map((f, idx) => ({ scan: f, originalIndex: idx }));
+
+        // Check if out of order
+        let outOfOrder = false;
+        const baseTime = parseDateUTC(base.date)?.getTime() ?? null;
+        let prevTime = baseTime;
+        for (let i = 0; i < state.followups.length; i++) {
+          const t = parseDateUTC(state.followups[i].date)?.getTime() ?? null;
+          if (t !== null && prevTime !== null && t < prevTime) {
+            outOfOrder = true;
+            break;
+          }
+          if (t !== null) prevTime = t;
+        }
+
+        // Sort follow-ups chronologically by date (undated remain in entry order at end)
+        const sortedFollowups = [...indexedFollowups].sort((a, b) => {
+          const ta = parseDateUTC(a.scan.date)?.getTime();
+          const tb = parseDateUTC(b.scan.date)?.getTime();
+          if (ta == null && tb == null) return a.originalIndex - b.originalIndex;
+          if (ta == null) return 1;
+          if (tb == null) return -1;
+          return ta - tb;
+        });
+
+        return {
+          series: [base, ...sortedFollowups.map(x => x.scan)],
+          outOfOrder
+        };
+      }
+
+      // --- DOM Rendering ---
+
+      const followupsContainer = document.getElementById('followupsContainer');
+      const baselineVolPreview = document.getElementById('baselineVolPreview');
+      const btnSortScans = document.getElementById('btnSortScans');
+
+      function escapeHtml(str) {
+        return String(str ?? '')
+          .replace(/&/g, '&amp;')
+          .replace(/</g, '&lt;')
+          .replace(/>/g, '&gt;')
+          .replace(/"/g, '&quot;');
+      }
+
+      function renderStatusBadgeHtml(status) {
+        return `<span class="status-badge status-${status.level}"><span class="status-dot"></span>${escapeHtml(status.label)}</span>`;
+      }
+
+      function syncBaselineDOM() {
+        const b = state.baseline;
+        document.getElementById('base-date').value = b.date;
+        document.getElementById('base-type').value = b.type;
+        document.getElementById('base-long').value = b.longAxis;
+        document.getElementById('base-short').value = b.shortAxis;
+        document.getElementById('base-third').value = b.thirdAxis;
+        document.getElementById('base-solid').value = b.solidComponent;
+        document.getElementById('base-loc').value = b.location;
+        document.getElementById('base-morph').value = b.morphology;
+        document.getElementById('base-notes').value = b.notes;
+
+        document.getElementById('base-solid-wrap').style.display = b.type === 'Part-Solid' ? '' : 'none';
+
+        const axisErr = getAxisValidationError(b);
+        const l = parseNum(b.longAxis);
+        const s = parseNum(b.shortAxis);
+        const z = parseNum(b.thirdAxis);
+        document.getElementById('base-short').classList.toggle('is-invalid', l !== null && s !== null && s > l);
+        document.getElementById('base-third').classList.toggle('is-invalid', l !== null && z !== null && z > l);
+        const baseWarnEl = document.getElementById('base-axis-warning');
+        if (axisErr) {
+          baseWarnEl.textContent = axisErr;
+          baseWarnEl.style.display = 'flex';
+        } else {
+          baseWarnEl.style.display = 'none';
+        }
+        document.getElementById('baselineCard').classList.toggle('has-warning', Boolean(axisErr));
+
+        const volObj = getEffectiveVolume(b);
+        const effD = getEffectiveDiameter(b);
+        const meanHint = document.getElementById('base-mean-hint');
+        if (meanHint) {
+          meanHint.textContent = effD !== null ? `Mean: ${effD.toFixed(1)} mm` : 'Mean: —';
+        }
+        if (volObj.value !== null) {
+          const tag = volObj.isEstimated ? 'Calc. Vol' : 'Meas. Vol';
+          const dText = effD !== null ? `Mean ${effD.toFixed(1)} mm · ` : '';
+          baselineVolPreview.textContent = `${dText}${tag}: ${Math.round(volObj.value)} mm³`;
+        } else if (effD !== null) {
+          baselineVolPreview.textContent = `Mean ${effD.toFixed(1)} mm · Vol: —`;
+        } else {
+          baselineVolPreview.textContent = 'Vol: —';
+        }
+      }
+
+      function renderFollowupCards() {
+        followupsContainer.innerHTML = '';
+
+        state.followups.forEach((fu, index) => {
+          const card = document.createElement('div');
+          card.className = 'card';
+          card.dataset.followupId = fu.id;
+
+          const baseDays = daysBetween(state.baseline.date, fu.date);
+          const dateWarning = (baseDays !== null && baseDays <= 0);
+          const axisErr = getAxisValidationError(fu);
+          if (dateWarning || axisErr) card.classList.add('has-warning');
+
+          const volObj = getEffectiveVolume(fu);
+          const effD = getEffectiveDiameter(fu);
+          const volPreview = volObj.value !== null
+            ? `${effD !== null ? 'Mean ' + effD.toFixed(1) + ' mm · ' : ''}${volObj.isEstimated ? 'Calc.' : 'Meas.'} ${Math.round(volObj.value)} mm³`
+            : (effD !== null ? `Mean ${effD.toFixed(1)} mm · Vol: —` : 'Vol: —');
+
+          const cmpBase = compareScans(state.baseline, fu);
+
+          card.innerHTML = `
+            <div class="card-header">
+              <div class="card-header-left">
+                <span class="scan-index-pill">CT #${index + 2}</span>
+                <h2 class="card-title">Follow-Up CT ${index + 1}</h2>
+              </div>
+              <div style="display:flex;align-items:center;gap:8px;">
+                <span class="field-hint" data-vol-preview="${fu.id}">${escapeHtml(volPreview)}</span>
+                <button type="button" class="btn btn-danger-ghost" data-remove-id="${fu.id}" title="Remove this follow-up CT">Remove</button>
+              </div>
+            </div>
+            <div class="card-body">
+              <div class="form-grid">
+                <div class="form-field">
+                  <label class="field-label" for="fu-date-${fu.id}">Follow-Up CT Date</label>
+                  <input type="date" id="fu-date-${fu.id}" class="form-input mono" value="${escapeHtml(fu.date)}"
+                    data-scan="${fu.id}" data-field="date" />
+                </div>
+
+                <div class="form-field">
+                  <label class="field-label" for="fu-type-${fu.id}">Nodule Attenuation</label>
+                  <select id="fu-type-${fu.id}" class="form-select" data-scan="${fu.id}" data-field="type">
+                    <option value="Solid" ${fu.type === 'Solid' ? 'selected' : ''}>Solid</option>
+                    <option value="Part-Solid" ${fu.type === 'Part-Solid' ? 'selected' : ''}>Part-Solid</option>
+                    <option value="Ground-Glass (GGN)" ${fu.type === 'Ground-Glass (GGN)' ? 'selected' : ''}>Ground-Glass (GGN)</option>
+                  </select>
+                </div>
+
+                <div class="form-field span-2">
+                  <div class="field-label-row">
+                    <label class="field-label">Dimensions (Long &times; Short &times; Optional 3rd Axis)</label>
+                    <span class="field-hint" data-mean-hint="${fu.id}">${effD !== null ? 'Mean: ' + effD.toFixed(1) + ' mm' : 'Mean: —'}</span>
+                  </div>
+                  <div class="axis-row">
+                    <div>
+                      <label class="axis-sublabel" for="fu-long-${fu.id}">Long Axis</label>
+                      <div class="input-with-unit">
+                        <input type="number" id="fu-long-${fu.id}" class="form-input mono" min="0" step="0.1" placeholder="Long"
+                          value="${escapeHtml(fu.longAxis)}" data-scan="${fu.id}" data-field="longAxis" />
+                        <span class="input-unit">mm</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="axis-sublabel" for="fu-short-${fu.id}">Short Axis</label>
+                      <div class="input-with-unit">
+                        <input type="number" id="fu-short-${fu.id}" class="form-input mono" min="0" step="0.1" placeholder="Short"
+                          value="${escapeHtml(fu.shortAxis)}" data-scan="${fu.id}" data-field="shortAxis" />
+                        <span class="input-unit">mm</span>
+                      </div>
+                    </div>
+                    <div>
+                      <label class="axis-sublabel" for="fu-third-${fu.id}">3rd Axis (Optional)</label>
+                      <div class="input-with-unit">
+                        <input type="number" id="fu-third-${fu.id}" class="form-input mono" min="0" step="0.1" placeholder="For vol."
+                          value="${escapeHtml(fu.thirdAxis)}" data-scan="${fu.id}" data-field="thirdAxis" />
+                        <span class="input-unit">mm</span>
+                      </div>
+                    </div>
+                  </div>
+                </div>
+
+                <div class="form-field" style="${fu.type === 'Part-Solid' ? '' : 'display:none;'}">
+                  <label class="field-label" for="fu-solid-${fu.id}">Solid Component</label>
+                  <div class="input-with-unit">
+                    <input type="number" id="fu-solid-${fu.id}" class="form-input mono" min="0" step="0.1"
+                      value="${escapeHtml(fu.solidComponent)}" data-scan="${fu.id}" data-field="solidComponent" />
+                    <span class="input-unit">mm</span>
+                  </div>
+                </div>
+
+                <div class="form-field">
+                  <label class="field-label" for="fu-loc-${fu.id}">Location (Lobe)</label>
+                  <select id="fu-loc-${fu.id}" class="form-select" disabled title="Inherited from Discovery CT">
+                    <option value="" ${!state.baseline.location ? 'selected' : ''}>Unspecified</option>
+                    <option value="RUL" ${state.baseline.location === 'RUL' ? 'selected' : ''}>RUL (Right Upper)</option>
+                    <option value="RML" ${state.baseline.location === 'RML' ? 'selected' : ''}>RML (Right Middle)</option>
+                    <option value="RLL" ${state.baseline.location === 'RLL' ? 'selected' : ''}>RLL (Right Lower)</option>
+                    <option value="LUL" ${state.baseline.location === 'LUL' ? 'selected' : ''}>LUL (Left Upper)</option>
+                    <option value="LLL" ${state.baseline.location === 'LLL' ? 'selected' : ''}>LLL (Left Lower)</option>
+                  </select>
+                </div>
+
+                <div class="form-field">
+                  <label class="field-label" for="fu-morph-${fu.id}">Morphology / Margins</label>
+                  <select id="fu-morph-${fu.id}" class="form-select" data-scan="${fu.id}" data-field="morphology">
+                    <option value="Smooth" ${fu.morphology === 'Smooth' ? 'selected' : ''}>Smooth</option>
+                    <option value="Lobulated" ${fu.morphology === 'Lobulated' ? 'selected' : ''}>Lobulated</option>
+                    <option value="Spiculated" ${fu.morphology === 'Spiculated' ? 'selected' : ''}>Spiculated</option>
+                    <option value="Irregular" ${fu.morphology === 'Irregular' ? 'selected' : ''}>Irregular</option>
+                    <option value="Calcified" ${fu.morphology === 'Calcified' ? 'selected' : ''}>Calcified</option>
+                    <option value="Cavitary" ${fu.morphology === 'Cavitary' ? 'selected' : ''}>Cavitary</option>
+                  </select>
+                </div>
+
+                <div class="form-field span-2">
+                  <label class="field-label" for="fu-notes-${fu.id}">Interval Notes (Optional)</label>
+                  <input type="text" id="fu-notes-${fu.id}" class="form-input"
+                    value="${escapeHtml(fu.notes)}" data-scan="${fu.id}" data-field="notes" />
+                </div>
+              </div>
+
+              <div class="scan-delta-strip" data-delta-strip="${fu.id}">
+                ${renderDeltaStripContent(cmpBase)}
+              </div>
+
+              <div class="inline-warning" data-axis-warning="${fu.id}" style="${axisErr ? '' : 'display:none;'}">${escapeHtml(axisErr || '')}</div>
+
+              ${dateWarning ? `
+                <div class="inline-warning">
+                  <span>Follow-up date (${escapeHtml(fu.date)}) is on or before Discovery Date (${escapeHtml(state.baseline.date)}).</span>
+                </div>` : ''}
+            </div>
+          `;
+
+          followupsContainer.appendChild(card);
+        });
+      }
+
+      function renderDeltaStripContent(cmpBase) {
+        const elapsedText = cmpBase.days !== null ? formatDaysMonths(cmpBase.days) : '—';
+        const dText = cmpBase.diamDelta !== null
+          ? `${formatSigned(cmpBase.diamDelta, 1, 'mm')} (${formatPct(cmpBase.diamPct)})`
+          : '—';
+        const vText = cmpBase.volDelta !== null
+          ? `${formatSigned(cmpBase.volDelta, 0, 'mm³')} (${formatPct(cmpBase.volPct)})`
+          : '—';
+        const vdtText = cmpBase.vdt === null
+          ? '—'
+          : (cmpBase.vdt === Infinity ? 'Stable / ↓' : `${Math.round(cmpBase.vdt)} d`);
+
+        return `
+          <div class="scan-delta-metrics">
+            <span><span class="delta-item-label">Elapsed:</span>${escapeHtml(elapsedText)}</span>
+            <span><span class="delta-item-label">&Delta;d:</span>${escapeHtml(dText)}</span>
+            <span><span class="delta-item-label">&Delta;V:</span>${escapeHtml(vText)}</span>
+            <span><span class="delta-item-label">VDT:</span>${escapeHtml(vdtText)}</span>
+          </div>
+          ${renderStatusBadgeHtml(cmpBase.status)}
+        `;
+      }
+
+      function updateFollowupDeltaStripsOnly() {
+        state.followups.forEach((fu) => {
+          const volObj = getEffectiveVolume(fu);
+          const effD = getEffectiveDiameter(fu);
+          const previewEl = document.querySelector(`[data-vol-preview="${fu.id}"]`);
+          if (previewEl) {
+            previewEl.textContent = volObj.value !== null
+              ? `${effD !== null ? 'Mean ' + effD.toFixed(1) + ' mm · ' : ''}${volObj.isEstimated ? 'Calc.' : 'Meas.'} ${Math.round(volObj.value)} mm³`
+              : (effD !== null ? `Mean ${effD.toFixed(1)} mm · Vol: —` : 'Vol: —');
+          }
+          const meanEl = document.querySelector(`[data-mean-hint="${fu.id}"]`);
+          if (meanEl) {
+            meanEl.textContent = effD !== null ? `Mean: ${effD.toFixed(1)} mm` : 'Mean: —';
+          }
+          const stripEl = document.querySelector(`[data-delta-strip="${fu.id}"]`);
+          if (stripEl) {
+            const cmpBase = compareScans(state.baseline, fu);
+            stripEl.innerHTML = renderDeltaStripContent(cmpBase);
+          }
+          const axisErr = getAxisValidationError(fu);
+          const l = parseNum(fu.longAxis);
+          const s = parseNum(fu.shortAxis);
+          const z = parseNum(fu.thirdAxis);
+          const shortEl = document.getElementById(`fu-short-${fu.id}`);
+          const thirdEl = document.getElementById(`fu-third-${fu.id}`);
+          if (shortEl) shortEl.classList.toggle('is-invalid', l !== null && s !== null && s > l);
+          if (thirdEl) thirdEl.classList.toggle('is-invalid', l !== null && z !== null && z > l);
+          const warnEl = document.querySelector(`[data-axis-warning="${fu.id}"]`);
+          if (warnEl) {
+            if (axisErr) {
+              warnEl.textContent = axisErr;
+              warnEl.style.display = 'flex';
+            } else {
+              warnEl.style.display = 'none';
+            }
+          }
+          const cardEl = document.querySelector(`[data-followup-id="${fu.id}"]`);
+          if (cardEl) {
+            const baseDays = daysBetween(state.baseline.date, fu.date);
+            cardEl.classList.toggle('has-warning', Boolean(axisErr || (baseDays !== null && baseDays <= 0)));
+          }
+        });
+      }
+
+      function updateAnalytics() {
+        syncBaselineDOM();
+        updateFollowupDeltaStripsOnly();
+
+        const { series, outOfOrder } = getChronologicalSeries();
+        btnSortScans.style.display = outOfOrder ? '' : 'none';
+
+        const base = series[0];
+        const latest = series.length > 1 ? series[series.length - 1] : null;
+
+        // 1. Update Summary KPIs
+        const kpiElapsed = document.getElementById('kpiElapsed');
+        const kpiScansCount = document.getElementById('kpiScansCount');
+        const kpiDiamDelta = document.getElementById('kpiDiamDelta');
+        const kpiDiamPct = document.getElementById('kpiDiamPct');
+        const kpiVolDelta = document.getElementById('kpiVolDelta');
+        const kpiVolPct = document.getElementById('kpiVolPct');
+        const kpiVdt = document.getElementById('kpiVdt');
+        const kpiVdtSub = document.getElementById('kpiVdtSub');
+        const overallBadge = document.getElementById('overallStatusBadge');
+        const interpBanner = document.getElementById('interpretationBanner');
+
+        if (!latest) {
+          kpiElapsed.textContent = '—';
+          kpiScansCount.textContent = 'Baseline only';
+          kpiDiamDelta.textContent = '—';
+          kpiDiamPct.textContent = 'vs. Discovery';
+          kpiVolDelta.textContent = '—';
+          kpiVolPct.textContent = 'vs. Discovery';
+          kpiVdt.textContent = '—';
+          kpiVdtSub.textContent = 'Baseline → Latest';
+          overallBadge.innerHTML = renderStatusBadgeHtml({ level: 'neutral', label: 'Awaiting Follow-Up' });
+          interpBanner.style.display = 'none';
+        } else {
+          const overall = compareScans(base, latest);
+          const priorCmp = series.length > 2 ? compareScans(series[series.length - 2], latest) : overall;
+
+          // Determine worst status between overall (baseline->latest) and most recent interval
+          const severity = { neutral: 0, low: 1, elevated: 2, high: 3 };
+          const activeStatus = severity[priorCmp.status.level] > severity[overall.status.level]
+            ? priorCmp.status
+            : overall.status;
+
+          kpiElapsed.textContent = overall.days !== null ? `${overall.days} d` : '—';
+          kpiScansCount.textContent = overall.days !== null
+            ? `${(overall.days / 30.4375).toFixed(1)} mo · ${series.length} CTs`
+            : `${series.length} CTs`;
+
+          kpiDiamDelta.textContent = overall.diamDelta !== null ? formatSigned(overall.diamDelta, 1, 'mm') : '—';
+          kpiDiamPct.textContent = overall.diamPct !== null ? `${formatPct(overall.diamPct)} vs. Baseline` : 'vs. Baseline';
+
+          kpiVolDelta.textContent = overall.volDelta !== null ? formatSigned(overall.volDelta, 0, 'mm³') : '—';
+          kpiVolPct.textContent = overall.volPct !== null ? `${formatPct(overall.volPct)} vs. Baseline` : 'vs. Baseline';
+
+          if (overall.vdt === null) {
+            kpiVdt.textContent = '—';
+            kpiVdtSub.textContent = 'Need dates & volume';
+          } else if (overall.vdt === Infinity) {
+            kpiVdt.textContent = 'Stable / ↓';
+            kpiVdtSub.textContent = 'No net volume growth';
+          } else {
+            kpiVdt.textContent = `${Math.round(overall.vdt)} d`;
+            kpiVdtSub.textContent = overall.vdt < 400 ? 'Rapid (<400 d)' : (overall.vdt <= 600 ? 'Indeterminate' : 'Slow (>600 d)');
+          }
+
+          overallBadge.innerHTML = renderStatusBadgeHtml(activeStatus);
+
+          if (activeStatus.level !== 'neutral') {
+            interpBanner.className = `interpretation-banner is-${activeStatus.level}`;
+            interpBanner.innerHTML = `<div><strong>Clinical Assessment:</strong> ${escapeHtml(activeStatus.reason)}</div>`;
+            interpBanner.style.display = 'flex';
+          } else {
+            interpBanner.style.display = 'none';
+          }
+        }
+
+        // 2. Render Chart
+        renderChart(series);
+
+        // 3. Render Comparison Table
+        renderComparisonTable(series);
+
+        // 4. Generate EHR Note
+        renderEhrNote(series);
+      }
+
+      function renderChart(series) {
+        const container = document.getElementById('chartContainer');
+        const points = series.map((scan, idx) => {
+          const d = getEffectiveDiameter(scan);
+          const vObj = getEffectiveVolume(scan);
+          const dt = parseDateUTC(scan.date);
+          return {
+            idx,
+            label: idx === 0 ? 'Discovery' : `CT #${idx + 1}`,
+            dateStr: scan.date,
+            time: dt ? dt.getTime() : null,
+            diameter: d,
+            volume: vObj.value,
+            isEst: vObj.isEstimated,
+            val: chartMode === 'volume' ? vObj.value : d
+          };
+        }).filter(p => p.val !== null);
+
+        if (points.length === 0) {
+          const hasDiam = series.some(s => getEffectiveDiameter(s) !== null);
+          const msg = (chartMode === 'volume' && hasDiam)
+            ? 'Enter a 3rd axis (or direct measured volume) on your scans to plot volumetric progression, or switch to Diameter (mm).'
+            : 'Enter a Discovery Date and Long × Short axis measurements, then add one or more Follow-Up CTs to visualize progression over time.';
+          container.innerHTML = `
+            <div class="empty-prompt">
+              <strong>${chartMode === 'volume' && hasDiam ? 'No Volumetric Data Entered' : 'No Longitudinal Trajectory Yet'}</strong>
+              ${msg}
+            </div>`;
+          return;
+        }
+
+        const W = 680;
+        const H = 240;
+        const padL = 58;
+        const padR = 34;
+        const padT = 26;
+        const padB = 46;
+        const plotW = W - padL - padR;
+        const plotH = H - padT - padB;
+
+        const vals = points.map(p => p.val);
+        const maxVal = Math.max(...vals);
+        const minVal = 0;
+        const yMax = maxVal > 0 ? maxVal * 1.2 : 10;
+
+        // X positioning: proportional to time if all points have valid dates & span > 0, else evenly spaced
+        const allHaveDates = points.every(p => p.time !== null);
+        const minT = allHaveDates ? Math.min(...points.map(p => p.time)) : 0;
+        const maxT = allHaveDates ? Math.max(...points.map(p => p.time)) : 1;
+        const spanT = maxT - minT;
+
+        const coords = points.map((p, i) => {
+          let x;
+          if (points.length === 1) {
+            x = padL + plotW / 2;
+          } else if (allHaveDates && spanT > 0) {
+            x = padL + ((p.time - minT) / spanT) * plotW;
+          } else {
+            x = padL + (i / (points.length - 1)) * plotW;
+          }
+          const y = padT + plotH - ((p.val - minVal) / (yMax - minVal)) * plotH;
+          return { ...p, x, y };
+        });
+
+        // Gridlines (4 horizontal ticks)
+        let gridSvg = '';
+        const ticks = 4;
+        for (let i = 0; i <= ticks; i++) {
+          const frac = i / ticks;
+          const y = padT + plotH - frac * plotH;
+          const tickVal = minVal + frac * (yMax - minVal);
+          const tickLabel = chartMode === 'volume' ? Math.round(tickVal) : tickVal.toFixed(1);
+          gridSvg += `
+            <line x1="${padL}" y1="${y.toFixed(1)}" x2="${W - padR}" y2="${y.toFixed(1)}"
+              stroke="#e2e8f0" stroke-width="1" stroke-dasharray="${i === 0 ? '' : '3 3'}" />
+            <text x="${padL - 8}" y="${(y + 4).toFixed(1)}" text-anchor="end"
+              font-size="11" fill="#64748b" font-family="ui-monospace, monospace">${tickLabel}</text>
+          `;
+        }
+
+        // Reference threshold line from baseline (+25% volume or +1.5mm diameter)
+        let thresholdSvg = '';
+        if (coords.length >= 1) {
+          const baseVal = coords[0].val;
+          const threshVal = chartMode === 'volume' ? baseVal * 1.25 : baseVal + 1.5;
+          if (threshVal <= yMax) {
+            const ty = padT + plotH - ((threshVal - minVal) / (yMax - minVal)) * plotH;
+            const threshLabel = chartMode === 'volume'
+              ? `+25% Growth Threshold (${Math.round(threshVal)} mm³)`
+              : `+1.5 mm Growth Threshold (${threshVal.toFixed(1)} mm)`;
+            thresholdSvg = `
+              <line x1="${padL}" y1="${ty.toFixed(1)}" x2="${W - padR}" y2="${ty.toFixed(1)}"
+                stroke="#e11d48" stroke-width="1.2" stroke-dasharray="5 4" opacity="0.7" />
+              <text x="${W - padR}" y="${(ty - 5).toFixed(1)}" text-anchor="end"
+                font-size="10.5" font-weight="600" fill="#9f1239">${threshLabel}</text>
+            `;
+          }
+        }
+
+        // Area + Line path
+        let pathSvg = '';
+        if (coords.length >= 2) {
+          const lineD = coords.map((c, i) => `${i === 0 ? 'M' : 'L'} ${c.x.toFixed(1)} ${c.y.toFixed(1)}`).join(' ');
+          const areaD = `${lineD} L ${coords[coords.length - 1].x.toFixed(1)} ${(padT + plotH).toFixed(1)} L ${coords[0].x.toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+          pathSvg = `
+            <path d="${areaD}" fill="url(#areaGrad)" />
+            <path d="${lineD}" fill="none" stroke="#0369a1" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round" />
+          `;
+        }
+
+        // Points & Labels (circle radius scales with nodule size relative to baseline)
+        const unit = chartMode === 'volume' ? 'mm³' : 'mm';
+        const baseRefVal = coords[0].val > 0 ? coords[0].val : 1;
+        let pointsSvg = '';
+        coords.forEach((c, i) => {
+          const valLabel = chartMode === 'volume' ? `${Math.round(c.val)}` : `${c.val.toFixed(1)}`;
+          const dateShort = c.dateStr ? formatDateDisplay(c.dateStr) : c.label;
+          const isBase = i === 0;
+          const ratio = c.val / baseRefVal;
+          const scale = chartMode === 'volume' ? Math.cbrt(ratio) : ratio;
+          const r = Math.max(4.5, Math.min(14, 5.5 * scale));
+          pointsSvg += `
+            <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}"
+              fill="${isBase ? '#0369a1' : '#ffffff'}" stroke="#0369a1" stroke-width="2.5" />
+            <text x="${c.x.toFixed(1)}" y="${(c.y - r - 6).toFixed(1)}" text-anchor="middle"
+              font-size="11.5" font-weight="700" fill="#0f172a" font-family="ui-monospace, monospace">${valLabel} ${unit}</text>
+            <text x="${c.x.toFixed(1)}" y="${(padT + plotH + 17).toFixed(1)}" text-anchor="middle"
+              font-size="10.5" font-weight="600" fill="#475569">${escapeHtml(c.label)}</text>
+            <text x="${c.x.toFixed(1)}" y="${(padT + plotH + 31).toFixed(1)}" text-anchor="middle"
+              font-size="10" fill="#64748b" font-family="ui-monospace, monospace">${escapeHtml(dateShort)}</text>
+          `;
+        });
+
+        container.innerHTML = `
+          <svg class="svg-chart" viewBox="0 0 ${W} ${H}" role="img" aria-label="Nodule ${chartMode} trajectory chart">
+            <defs>
+              <linearGradient id="areaGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0%" stop-color="#0369a1" stop-opacity="0.18" />
+                <stop offset="100%" stop-color="#0369a1" stop-opacity="0.01" />
+              </linearGradient>
+            </defs>
+            ${gridSvg}
+            ${thresholdSvg}
+            ${pathSvg}
+            ${pointsSvg}
+          </svg>
+        `;
+      }
+
+      function renderComparisonTable(series) {
+        const wrap = document.getElementById('comparisonTableWrap');
+        if (series.length === 1 && !getEffectiveDiameter(series[0]) && !getEffectiveVolume(series[0]).value) {
+          wrap.innerHTML = `
+            <div style="padding:16px;">
+              <div class="empty-prompt">
+                <strong>No Follow-Up Comparisons</strong>
+                Enter baseline nodule measurements and add a follow-up CT scan to compare diameter changes, volumetric changes, and VDT.
+              </div>
+            </div>`;
+          return;
+        }
+
+        const base = series[0];
+        let rowsHtml = '';
+
+        series.forEach((scan, idx) => {
+          const isBase = idx === 0;
+          const d = getEffectiveDiameter(scan);
+          const vObj = getEffectiveVolume(scan);
+          const solidVal = scan.type === 'Part-Solid' ? parseNum(scan.solidComponent) : null;
+
+          const axesStr = formatAxesString(scan);
+          const sizeHtml = d !== null
+            ? `${d.toFixed(1)} mm${axesStr ? `<span class="sub-metric">${escapeHtml(axesStr)}</span>` : ''}${solidVal !== null ? `<span class="sub-metric">Solid: ${solidVal.toFixed(1)} mm</span>` : ''}`
+            : '—';
+
+          const volHtml = vObj.value !== null
+            ? `${Math.round(vObj.value)} mm³`
+            : '—';
+
+          if (isBase) {
+            rowsHtml += `
+              <tr>
+                <td>
+                  <strong>Discovery</strong>
+                  <span class="sub-metric mono-cell">${escapeHtml(formatDateDisplay(scan.date))}</span>
+                </td>
+                <td>
+                  ${escapeHtml(scan.type)}
+                  <span class="sub-metric">${escapeHtml([scan.location, scan.morphology].filter(Boolean).join(' · ') || '—')}</span>
+                </td>
+                <td class="mono-cell">${sizeHtml}</td>
+                <td class="mono-cell">${volHtml}</td>
+                <td class="mono-cell">Baseline</td>
+                <td class="mono-cell">Baseline</td>
+                <td><span class="status-badge status-neutral"><span class="status-dot"></span>Baseline</span></td>
+              </tr>`;
+          } else {
+            const prior = series[idx - 1];
+            const cmpPrior = compareScans(prior, scan);
+            const cmpBase = compareScans(base, scan);
+
+            const formatDeltaCell = (cmp, refLabel) => {
+              const dd = cmp.diamDelta !== null ? `${formatSigned(cmp.diamDelta, 1, 'mm')} (${formatPct(cmp.diamPct)})` : '—';
+              const dv = cmp.volDelta !== null ? `${formatSigned(cmp.volDelta, 0, 'mm³')} (${formatPct(cmp.volPct)})` : '—';
+              return `
+                <div><strong>${escapeHtml(dd)}</strong></div>
+                <div><strong>${escapeHtml(dv)}</strong></div>
+              `;
+            };
+
+            rowsHtml += `
+              <tr>
+                <td>
+                  <strong>Follow-Up #${idx}</strong>
+                  <span class="sub-metric mono-cell">${escapeHtml(formatDateDisplay(scan.date))}</span>
+                </td>
+                <td>
+                  ${escapeHtml(scan.type)}
+                  <span class="sub-metric">${escapeHtml(scan.morphology || '—')}</span>
+                </td>
+                <td class="mono-cell">${sizeHtml}</td>
+                <td class="mono-cell">${volHtml}</td>
+                <td class="mono-cell">${idx === 1 ? 'Stable' : formatDeltaCell(cmpPrior, 'Prior')}</td>
+                <td class="mono-cell">${formatDeltaCell(cmpBase, 'Baseline')}</td>
+                <td>${renderStatusBadgeHtml(cmpBase.status)}</td>
+              </tr>`;
+          }
+        });
+
+        wrap.innerHTML = `
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Scan / Date</th>
+                <th>Characteristics</th>
+                <th>Diameter</th>
+                <th>Volume</th>
+                <th>vs. Prior CT</th>
+                <th>vs. Discovery</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>`;
+      }
+
+      function formatNoteSize(scan) {
+        const l = parseNum(scan.longAxis);
+        const s = parseNum(scan.shortAxis);
+        const z = parseNum(scan.thirdAxis);
+        let base = 'N/A';
+        if (l !== null && s !== null && z !== null && l > 0 && s > 0 && z > 0) {
+          base = `${l.toFixed(1)} x ${s.toFixed(1)} x ${z.toFixed(1)} mm`;
+        } else if (l !== null && s !== null && l > 0 && s > 0) {
+          base = `${l.toFixed(1)} x ${s.toFixed(1)} mm`;
+        } else if (l !== null && l > 0) {
+          base = `${l.toFixed(1)} mm`;
+        }
+        if (scan.type === 'Part-Solid' && parseNum(scan.solidComponent) !== null) {
+          base += ` (solid component: ${parseNum(scan.solidComponent).toFixed(1)} mm)`;
+        }
+        return base;
+      }
+
+      function renderEhrNote(series) {
+        const textarea = document.getElementById('ehrNoteTextarea');
+        const base = series[0];
+
+        const hasBaselineData = Boolean(
+          base.date ||
+          parseNum(base.longAxis) !== null ||
+          parseNum(base.shortAxis) !== null ||
+          parseNum(base.thirdAxis) !== null ||
+          base.location ||
+          (base.notes && base.notes.trim())
+        );
+
+        if (series.length === 1 && !hasBaselineData) {
+          textarea.value = '';
+          return;
+        }
+
+        const fmtDd = (cmp) => cmp.diamDelta !== null
+          ? `${formatSigned(cmp.diamDelta, 1, 'mm')} (${formatPct(cmp.diamPct)})`
+          : 'N/A';
+        const fmtDv = (cmp) => cmp.volDelta !== null
+          ? `${formatSigned(cmp.volDelta, 0, 'mm³')} (${formatPct(cmp.volPct)})`
+          : 'N/A';
+        const fmtVdt = (cmp) => {
+          if (cmp.vdt === null) return 'N/A';
+          if (cmp.vdt === Infinity) return 'Stable / Decreasing';
+          return `${Math.round(cmp.vdt)} days`;
+        };
+
+        const lines = [];
+        lines.push('INCIDENTAL PULMONARY NODULE CLINIC SURVEILLANCE SUMMARY');
+        lines.push('');
+
+        series.forEach((scan, idx) => {
+          const dateStr = scan.date || 'N/A';
+          const vObj = getEffectiveVolume(scan);
+          const volStr = vObj.value !== null ? `${Math.round(vObj.value)} mm³` : 'N/A';
+
+          if (idx === 0) {
+            lines.push(`Nodule Discovery Date: ${dateStr}`);
+            lines.push(`Attenuation: ${scan.type || 'N/A'}`);
+            lines.push(`Location: ${scan.location || 'Unspecified'}`);
+            lines.push(`Morphology: ${scan.morphology || 'N/A'}`);
+            lines.push(`Size: ${formatNoteSize(scan)}`);
+            lines.push(`Volume: ${volStr}`);
+            if (scan.notes && scan.notes.trim()) {
+              lines.push(`Notes: ${scan.notes.trim()}`);
+            }
+          } else {
+            const cmpBase = compareScans(base, scan);
+            const cmpPrior = compareScans(series[idx - 1], scan);
+
+            lines.push(`Follow-Up CT ${idx} Date: ${dateStr}`);
+            lines.push(`Attenuation: ${scan.type || 'N/A'}`);
+            lines.push(`Morphology: ${scan.morphology || 'N/A'}`);
+            lines.push(`Size: ${formatNoteSize(scan)}`);
+
+            if (idx === 1) {
+              lines.push(`Δd: ${fmtDd(cmpBase)}`);
+              lines.push(`Volume: ${volStr}`);
+              lines.push(`ΔV: ${fmtDv(cmpBase)}`);
+              lines.push(`VDT: ${fmtVdt(cmpBase)}`);
+            } else {
+              lines.push(`Δd: ${fmtDd(cmpBase)} vs. Baseline | ${fmtDd(cmpPrior)} vs. Prior CT`);
+              lines.push(`Volume: ${volStr}`);
+              lines.push(`ΔV: ${fmtDv(cmpBase)} vs. Baseline | ${fmtDv(cmpPrior)} vs. Prior CT`);
+              lines.push(`VDT: ${fmtVdt(cmpBase)} (vs. Baseline) | ${fmtVdt(cmpPrior)} (vs. Prior CT)`);
+            }
+
+            if (scan.notes && scan.notes.trim()) {
+              lines.push(`Notes: ${scan.notes.trim()}`);
+            }
+          }
+          lines.push('');
+        });
+
+        if (series.length > 1) {
+          const latest = series[series.length - 1];
+          const overall = compareScans(base, latest);
+          const priorCmp = series.length > 2 ? compareScans(series[series.length - 2], latest) : overall;
+          const severity = { neutral: 0, low: 1, elevated: 2, high: 3 };
+          const activeStatus = severity[priorCmp.status.level] > severity[overall.status.level]
+            ? priorCmp.status
+            : overall.status;
+          lines.push(`OVERALL ASSESSMENT: ${activeStatus.label.toUpperCase()}`);
+          lines.push(activeStatus.noteReason || activeStatus.reason);
+        } else {
+          lines.push('OVERALL ASSESSMENT: Baseline scan recorded. Pending longitudinal follow-up CT.');
+        }
+
+        const noteText = lines.join('\n');
+        textarea.value = noteText;
+      }
+
+      // --- Actions & Event Listeners ---
+
+      function addFollowup() {
+        const prev = state.followups.length > 0
+          ? state.followups[state.followups.length - 1]
+          : state.baseline;
+
+        state.followups.push({
+          id: `fu-${nextFollowupId++}`,
+          date: '',
+          type: prev.type,
+          longAxis: '',
+          shortAxis: '',
+          thirdAxis: '',
+          solidComponent: '',
+          volume: '',
+          morphology: prev.morphology,
+          notes: ''
+        });
+
+        renderFollowupCards();
+        updateAnalytics();
+
+        // Focus the new follow-up date input
+        const newest = state.followups[state.followups.length - 1];
+        const dateInput = document.getElementById(`fu-date-${newest.id}`);
+        if (dateInput) dateInput.focus();
+      }
+
+      function removeFollowup(id) {
+        state.followups = state.followups.filter(f => f.id !== id);
+        renderFollowupCards();
+        updateAnalytics();
+      }
+
+      function findScanById(scanId) {
+        if (scanId === 'baseline') return state.baseline;
+        return state.followups.find(f => f.id === scanId) || null;
+      }
+
+      function handleFieldChange(e) {
+        const target = e.target;
+        const scanId = target.dataset.scan;
+        const field = target.dataset.field;
+        if (!scanId || !field) return;
+
+        const scan = findScanById(scanId);
+        if (!scan) return;
+
+        scan[field] = target.value;
+
+        // Re-render cards only when structural fields change (e.g., Part-Solid toggle or baseline location)
+        // Avoid re-rendering on 'date' input so typing year digits doesn't destroy the focused date field
+        if (field === 'type' || (scanId === 'baseline' && field === 'location')) {
+          if (scanId === 'baseline') {
+            syncBaselineDOM();
+            renderFollowupCards();
+          } else {
+            renderFollowupCards();
+          }
+        }
+        updateAnalytics();
+      }
+
+      function handleDelegatedClick(e) {
+        const removeBtn = e.target.closest('[data-remove-id]');
+        if (removeBtn) {
+          removeFollowup(removeBtn.dataset.removeId);
+          return;
+        }
+      }
+
+      document.getElementById('baselineForm').addEventListener('input', handleFieldChange);
+      document.getElementById('baselineForm').addEventListener('change', handleFieldChange);
+      document.getElementById('baselineCard').addEventListener('click', handleDelegatedClick);
+
+      followupsContainer.addEventListener('input', handleFieldChange);
+      followupsContainer.addEventListener('change', handleFieldChange);
+      followupsContainer.addEventListener('click', handleDelegatedClick);
+
+      document.getElementById('btnAddFollowup').addEventListener('click', addFollowup);
+
+      document.getElementById('btnSortScans').addEventListener('click', () => {
+        state.followups.sort((a, b) => {
+          const ta = parseDateUTC(a.date)?.getTime() ?? Infinity;
+          const tb = parseDateUTC(b.date)?.getTime() ?? Infinity;
+          return ta - tb;
+        });
+        renderFollowupCards();
+        updateAnalytics();
+      });
+
+      document.querySelectorAll('[data-chart-mode]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          chartMode = btn.dataset.chartMode;
+          document.querySelectorAll('[data-chart-mode]').forEach(b => b.classList.toggle('active', b === btn));
+          updateAnalytics();
+        });
+      });
+
+      document.getElementById('btnCopyNote').addEventListener('click', () => {
+        const textarea = document.getElementById('ehrNoteTextarea');
+        const toast = document.getElementById('copiedToast');
+        const showToast = () => {
+          toast.classList.add('visible');
+          setTimeout(() => toast.classList.remove('visible'), 2000);
+        };
+        if (navigator.clipboard && navigator.clipboard.writeText) {
+          navigator.clipboard.writeText(textarea.value).then(showToast).catch(() => {
+            textarea.select();
+            document.execCommand('copy');
+            showToast();
+          });
+        } else {
+          textarea.select();
+          document.execCommand('copy');
+          showToast();
+        }
+      });
+
+      const btnReset = document.getElementById('btnReset');
+      const resetConfirmGroup = document.getElementById('resetConfirmGroup');
+      btnReset.addEventListener('click', () => {
+        btnReset.style.display = 'none';
+        resetConfirmGroup.style.display = 'inline-flex';
+      });
+      document.getElementById('resetConfirmNo').addEventListener('click', () => {
+        resetConfirmGroup.style.display = 'none';
+        btnReset.style.display = 'inline-flex';
+      });
+      document.getElementById('resetConfirmYes').addEventListener('click', () => {
+        resetConfirmGroup.style.display = 'none';
+        btnReset.style.display = 'inline-flex';
+        nextFollowupId = 1;
+        state = createInitialState();
+        renderFollowupCards();
+        updateAnalytics();
+      });
+
+      // Initial render
+      updateAnalytics();
+    })();
+  </script>
+</body>
+
+</html>
