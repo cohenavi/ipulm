@@ -1116,9 +1116,9 @@
               </div>
 
               <div class="form-field">
-                <label class="field-label" for="base-loc">Location (Lobe)</label>
-                <select id="base-loc" class="form-select" data-scan="baseline" data-field="location">
-                  <option value="">Unspecified</option>
+                <label class="field-label" for="base-loc">Location (Lobe) <span style="color: var(--danger);">*</span></label>
+                <select id="base-loc" class="form-select" data-scan="baseline" data-field="location" required>
+                  <option value="" disabled selected>Select lobe...</option>
                   <option value="RUL">RUL (Right Upper)</option>
                   <option value="RML">RML (Right Middle)</option>
                   <option value="RLL">RLL (Right Lower)</option>
@@ -1279,7 +1279,7 @@
     <!-- Clinical Reference Drawer -->
     <details class="reference-drawer">
       <summary>
-        <span>Clinical Formulas &amp; Growth Threshold Reference (Fleischner 2017 / NELSON / BTS)</span>
+        <span>Clinical Formulas &amp; Growth Threshold Reference</span>
         <svg class="drawer-chevron" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor"
           stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
           <polyline points="6 9 12 15 18 9" />
@@ -2121,7 +2121,8 @@
           const isBase = i === 0;
           const ratio = c.val / baseRefVal;
           const scale = chartMode === 'volume' ? Math.cbrt(ratio) : ratio;
-          const r = Math.max(4.5, Math.min(14, 5.5 * scale));
+          const amplified = scale >= 1 ? 1 + (scale - 1) * 2.4 : Math.max(0.6, scale);
+          const r = Math.max(4.5, Math.min(20, 5.5 * amplified));
           pointsSvg += `
             <circle cx="${c.x.toFixed(1)}" cy="${c.y.toFixed(1)}" r="${r.toFixed(1)}"
               fill="${isBase ? '#0369a1' : '#ffffff'}" stroke="#0369a1" stroke-width="2.5" />
