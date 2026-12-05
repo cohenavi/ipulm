@@ -4,9 +4,9 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>iPulm.com - Incidental Nodule Program</title>
+  <title>iPulm.com - Pulmonary Clinical Decision Support Suite</title>
   <meta name="description"
-    content="Stateless clinical decision-support tool for Incidental Pulmonary Nodule clinics: Mayo Clinic and Herder malignancy risk calculators, 2017 Fleischner Society guidelines, visual follow-up timeline, and EHR plain-text note generator." />
+    content="Stateless, privacy-first clinical decision-support tools for pulmonary medicine and incidental pulmonary nodule clinics." />
   <style>
     :root {
       --bg-canvas: #f3f6fa;
@@ -29,16 +29,6 @@
       --low-bg: #ecfdf5;
       --low-border: #a7f3d0;
       --low-dot: #10b981;
-
-      --elevated-text: #92400e;
-      --elevated-bg: #fffbeb;
-      --elevated-border: #fde68a;
-      --elevated-dot: #f59e0b;
-
-      --high-text: #9f1239;
-      --high-bg: #fff1f2;
-      --high-border: #fecdd3;
-      --high-dot: #e11d48;
 
       --radius-sm: 6px;
       --radius-md: 10px;
@@ -72,9 +62,9 @@
     }
 
     .app-shell {
-      max-width: 1360px;
+      max-width: 1120px;
       margin: 0 auto;
-      padding: 18px 20px 36px;
+      padding: 20px 20px 42px;
     }
 
     /* Header */
@@ -87,8 +77,8 @@
       background: var(--bg-surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-lg);
-      padding: 16px 20px;
-      margin-bottom: 18px;
+      padding: 18px 22px;
+      margin-bottom: 22px;
       box-shadow: var(--shadow-sm);
     }
 
@@ -100,8 +90,8 @@
     }
 
     .brand-mark {
-      width: 40px;
-      height: 40px;
+      width: 42px;
+      height: 42px;
       border-radius: 10px;
       background: linear-gradient(135deg, #0369a1 0%, #0284c7 100%);
       color: #ffffff;
@@ -114,7 +104,7 @@
 
     .brand-title {
       margin: 0;
-      font-size: 18px;
+      font-size: 19px;
       font-weight: 700;
       letter-spacing: -0.015em;
       color: var(--text-primary);
@@ -123,7 +113,7 @@
 
     .brand-subtitle {
       margin: 2px 0 0;
-      font-size: 12.5px;
+      font-size: 13px;
       color: var(--text-secondary);
     }
 
@@ -138,7 +128,7 @@
       display: inline-flex;
       align-items: center;
       gap: 6px;
-      padding: 5px 10px;
+      padding: 5px 11px;
       border-radius: 999px;
       background: var(--bg-subtle);
       border: 1px solid var(--border-light);
@@ -152,992 +142,223 @@
       flex-shrink: 0;
     }
 
-    .btn {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      gap: 7px;
-      font-family: inherit;
-      font-size: 13.5px;
+    /* Section Heading */
+    .section-header {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 12px;
+      margin: 6px 2px 14px;
+    }
+
+    .section-title {
+      margin: 0;
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--text-primary);
+      letter-spacing: -0.01em;
+    }
+
+    .section-count {
+      font-size: 12px;
       font-weight: 600;
-      padding: 9px 15px;
-      border-radius: var(--radius-sm);
-      border: 1px solid transparent;
-      cursor: pointer;
-      transition: background-color 0.15s ease, border-color 0.15s ease, color 0.15s ease, transform 0.08s ease;
-      line-height: 1.2;
-      white-space: nowrap;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
     }
 
-    .btn:active {
-      transform: translateY(1px);
+    /* Tool Directory Grid */
+    .tools-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+      gap: 18px;
     }
 
-    .btn:focus-visible {
+    .tool-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: var(--bg-surface);
+      border: 1px solid var(--border-light);
+      border-radius: var(--radius-lg);
+      padding: 20px 22px;
+      box-shadow: var(--shadow-sm);
+      text-decoration: none;
+      color: inherit;
+      transition: border-color 0.16s ease, box-shadow 0.16s ease, transform 0.12s ease;
+    }
+
+    .tool-card:hover {
+      border-color: var(--accent-border);
+      box-shadow: var(--shadow-md);
+      transform: translateY(-1px);
+    }
+
+    .tool-card:focus-visible {
       outline: 2px solid var(--accent);
       outline-offset: 2px;
     }
 
-    .btn-reset {
-      background: #fff1f2;
-      color: #be123c;
-      border-color: #fecdd3;
-    }
-
-    .btn-reset:hover {
-      background: #ffe4e6;
-      border-color: #fda4af;
-    }
-
-    .btn-primary {
-      background: var(--accent);
-      color: #ffffff;
-      border-color: var(--accent);
-    }
-
-    .btn-primary:hover {
-      background: var(--accent-hover);
-      border-color: var(--accent-hover);
-    }
-
-    .btn-secondary {
-      background: var(--bg-surface);
-      color: var(--text-primary);
-      border-color: var(--border-strong);
-    }
-
-    .btn-secondary:hover {
-      background: var(--bg-muted);
-    }
-
-    .btn-ghost {
-      background: transparent;
-      color: var(--accent);
-      padding: 4px 8px;
-      font-size: 12px;
-      font-weight: 600;
-    }
-
-    .btn-ghost:hover {
-      background: var(--accent-soft);
-    }
-
-    /* Main 2-column layout */
-    .workspace-grid {
-      display: grid;
-      grid-template-columns: minmax(340px, 445px) minmax(0, 1fr);
-      gap: 18px;
-      align-items: start;
-    }
-
-    .panel-stack {
+    .tool-card-top {
       display: flex;
       flex-direction: column;
-      gap: 16px;
-      min-width: 0;
-    }
-
-    .card {
-      background: var(--bg-surface);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-lg);
-      box-shadow: var(--shadow-sm);
-      overflow: hidden;
-    }
-
-    .card-header {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      padding: 13px 18px;
-      border-bottom: 1px solid var(--border-light);
-      background: var(--bg-subtle);
-    }
-
-    .card-title {
-      margin: 0;
-      font-size: 14px;
-      font-weight: 700;
-      color: var(--text-primary);
-      letter-spacing: -0.01em;
-      display: flex;
-      align-items: center;
-      gap: 8px;
-    }
-
-    .step-num {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      width: 21px;
-      height: 21px;
-      border-radius: 6px;
-      background: var(--accent-soft);
-      color: var(--accent);
-      font-size: 11.5px;
-      font-weight: 700;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .card-body {
-      padding: 16px 18px;
-    }
-
-    /* Form Controls */
-    .form-grid {
-      display: flex;
-      flex-direction: column;
-      gap: 14px;
-    }
-
-    .field-row-2 {
-      display: grid;
-      grid-template-columns: repeat(2, minmax(0, 1fr));
       gap: 12px;
     }
 
-    .field-row-3 {
-      display: grid;
-      grid-template-columns: repeat(3, minmax(0, 1fr));
-      gap: 10px;
-    }
-
-    .field {
+    .tool-card-header {
       display: flex;
-      flex-direction: column;
-      gap: 5px;
-      min-width: 0;
-    }
-
-    .field-label {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-primary);
-      display: flex;
-      align-items: center;
+      align-items: flex-start;
       justify-content: space-between;
-      gap: 6px;
+      gap: 12px;
     }
 
-    .field-hint {
-      font-size: 11.5px;
-      color: var(--text-muted);
-      font-weight: 400;
-    }
-
-    .input-wrap {
-      position: relative;
+    .tool-icon {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: var(--accent-soft);
+      border: 1px solid var(--accent-border);
+      color: var(--accent);
       display: flex;
       align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
 
-    input[type="number"],
-    input[type="date"],
-    select {
-      width: 100%;
-      font-family: inherit;
-      font-size: 14px;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-      background: var(--bg-surface);
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-sm);
-      padding: 8px 11px;
-      transition: border-color 0.15s ease, box-shadow 0.15s ease;
-    }
-
-    input[type="number"].has-unit {
-      padding-right: 38px;
-    }
-
-    .input-unit {
-      position: absolute;
-      right: 10px;
-      font-size: 12px;
+    .tool-category-pill {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 11px;
       font-weight: 600;
-      color: var(--text-muted);
-      pointer-events: none;
-    }
-
-    input:focus,
-    select:focus,
-    textarea:focus {
-      outline: none;
-      border-color: var(--accent);
-      box-shadow: 0 0 0 3px rgba(3, 105, 161, 0.14);
-    }
-
-    /* Segmented Controls */
-    .segmented {
-      display: grid;
-      grid-auto-flow: column;
-      grid-auto-columns: 1fr;
-      background: var(--bg-muted);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
-      padding: 3px;
-      gap: 3px;
-    }
-
-    .seg-btn {
-      appearance: none;
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--text-secondary);
-      font-family: inherit;
-      font-size: 12.5px;
-      font-weight: 600;
-      padding: 7px 8px;
-      border-radius: 5px;
-      cursor: pointer;
-      transition: all 0.15s ease;
-      text-align: center;
-      line-height: 1.25;
-    }
-
-    .seg-btn:hover:not(.active) {
-      color: var(--text-primary);
-      background: rgba(255, 255, 255, 0.55);
-    }
-
-    .seg-btn.active {
-      background: var(--bg-surface);
-      color: var(--accent);
-      border-color: var(--border-light);
-      box-shadow: 0 1px 2px rgba(15, 23, 42, 0.07);
-    }
-
-    .seg-btn.active-high {
-      background: var(--high-bg);
-      color: var(--high-text);
-      border-color: var(--high-border);
-      box-shadow: 0 1px 2px rgba(159, 18, 57, 0.08);
-    }
-
-    .seg-btn.active-low {
-      background: var(--low-bg);
-      color: var(--low-text);
-      border-color: var(--low-border);
-      box-shadow: 0 1px 2px rgba(6, 95, 70, 0.08);
-    }
-
-    /* Live Computed Readouts */
-    .computed-strip {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+      letter-spacing: 0.02em;
       background: var(--bg-subtle);
       border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 11px 13px;
-    }
-
-    .computed-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      flex-wrap: wrap;
-    }
-
-    .computed-label {
-      font-size: 12px;
-      font-weight: 600;
       color: var(--text-secondary);
     }
 
-    .computed-value {
-      font-size: 14px;
+    .tool-title {
+      margin: 0;
+      font-size: 16.5px;
       font-weight: 700;
       color: var(--text-primary);
-      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+      line-height: 1.3;
     }
 
-    .volume-tiers {
+    .tool-description {
+      margin: 0;
+      font-size: 13.5px;
+      color: var(--text-secondary);
+      line-height: 1.55;
+    }
+
+    .tool-features {
       display: flex;
       flex-wrap: wrap;
       gap: 6px;
       margin-top: 2px;
     }
 
-    .tier-chip {
-      font-size: 11px;
-      font-weight: 600;
-      padding: 2px 8px;
-      border-radius: 999px;
-      border: 1px solid var(--border-light);
-      background: var(--bg-surface);
-      color: var(--text-muted);
-      font-variant-numeric: tabular-nums;
+    .feature-tag {
+      display: inline-flex;
+      align-items: center;
+      padding: 3px 8px;
+      border-radius: var(--radius-sm);
+      background: var(--bg-muted);
+      color: var(--text-secondary);
+      font-size: 11.5px;
+      font-weight: 500;
     }
 
-    .tier-chip.active {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
-      color: var(--accent);
-    }
-
-    /* Conditional panels */
-    .conditional-box {
-      background: var(--bg-subtle);
-      border: 1px dashed var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 12px 13px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    /* Switch toggle */
-    .switch-row {
+    .tool-card-footer {
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 12px;
-    }
-
-    .switch {
-      position: relative;
-      display: inline-block;
-      width: 42px;
-      height: 24px;
-      flex-shrink: 0;
-    }
-
-    .switch input {
-      opacity: 0;
-      width: 0;
-      height: 0;
-    }
-
-    .switch-slider {
-      position: absolute;
-      cursor: pointer;
-      inset: 0;
-      background-color: #cbd5e1;
-      border-radius: 999px;
-      transition: background-color 0.18s ease;
-    }
-
-    .switch-slider::before {
-      content: "";
-      position: absolute;
-      height: 18px;
-      width: 18px;
-      left: 3px;
-      bottom: 3px;
-      background-color: #ffffff;
-      border-radius: 50%;
-      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.2);
-      transition: transform 0.18s ease;
-    }
-
-    .switch input:checked+.switch-slider {
-      background-color: var(--accent);
-    }
-
-    .switch input:checked+.switch-slider::before {
-      transform: translateX(18px);
-    }
-
-    .switch input:focus-visible+.switch-slider {
-      outline: 2px solid var(--accent);
-      outline-offset: 2px;
-    }
-
-    /* Risk Output Cards */
-    .risk-hero-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
-      gap: 12px;
-      margin-bottom: 14px;
-    }
-
-    .metric-box {
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 14px 16px;
-      background: var(--bg-subtle);
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .metric-box.tone-low {
-      background: var(--low-bg);
-      border-color: var(--low-border);
-    }
-
-    .metric-box.tone-elevated {
-      background: var(--elevated-bg);
-      border-color: var(--elevated-border);
-    }
-
-    .metric-box.tone-high {
-      background: var(--high-bg);
-      border-color: var(--high-border);
-    }
-
-    .metric-label {
-      font-size: 11.5px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--text-secondary);
-    }
-
-    .metric-number {
-      font-size: 32px;
-      font-weight: 800;
-      letter-spacing: -0.025em;
-      line-height: 1.1;
-      font-variant-numeric: tabular-nums;
-      color: var(--text-primary);
-    }
-
-    .tone-low .metric-number {
-      color: var(--low-text);
-    }
-
-    .tone-elevated .metric-number {
-      color: var(--elevated-text);
-    }
-
-    .tone-high .metric-number {
-      color: var(--high-text);
-    }
-
-    .metric-sub {
-      font-size: 12px;
-      color: var(--text-secondary);
-    }
-
-    /* Risk bar */
-    .risk-bar-wrap {
-      margin: 4px 0 14px;
-    }
-
-    .risk-bar-track {
-      position: relative;
-      height: 8px;
-      border-radius: 999px;
-      background: linear-gradient(90deg, #10b981 0%, #10b981 5%, #f59e0b 25%, #e11d48 75%, #9f1239 100%);
-      overflow: visible;
-    }
-
-    .risk-bar-marker {
-      position: absolute;
-      top: 50%;
-      width: 14px;
-      height: 14px;
-      border-radius: 50%;
-      background: #ffffff;
-      border: 3px solid var(--text-primary);
-      transform: translate(-50%, -50%);
-      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
-      transition: left 0.25s ease;
-    }
-
-    .risk-bar-labels {
-      position: relative;
-      height: 16px;
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 6px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    .risk-bar-labels span {
-      position: absolute;
-      top: 0;
-      white-space: nowrap;
-    }
-
-    /* Triage Badge */
-    .triage-banner {
-      display: flex;
-      align-items: flex-start;
-      gap: 11px;
-      padding: 12px 14px;
-      border-radius: var(--radius-md);
-      border: 1px solid var(--border-light);
-      background: var(--bg-subtle);
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-
-    .triage-banner.tone-low {
-      background: var(--low-bg);
-      border-color: var(--low-border);
-      color: var(--low-text);
-    }
-
-    .triage-banner.tone-elevated {
-      background: var(--elevated-bg);
-      border-color: var(--elevated-border);
-      color: var(--elevated-text);
-    }
-
-    .triage-banner.tone-high {
-      background: var(--high-bg);
-      border-color: var(--high-border);
-      color: var(--high-text);
-    }
-
-    .triage-icon {
-      flex-shrink: 0;
-      margin-top: 1px;
-    }
-
-    /* Workup Checkboxes */
-    .workup-panel {
-      margin-top: 14px;
+      margin-top: 18px;
       padding-top: 14px;
       border-top: 1px solid var(--border-light);
     }
 
-    .workup-title {
-      margin: 0 0 10px;
-      font-size: 12.5px;
-      font-weight: 700;
-      color: var(--text-primary);
-      text-transform: uppercase;
-      letter-spacing: 0.03em;
-    }
-
-    .workup-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(230px, 1fr));
-      gap: 8px;
-    }
-
-    .check-item {
-      display: flex;
-      align-items: flex-start;
-      gap: 9px;
-      padding: 8px 10px;
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-sm);
-      background: var(--bg-subtle);
-      cursor: pointer;
+    .launch-label {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
       font-size: 13px;
-      color: var(--text-primary);
-      transition: background-color 0.12s ease, border-color 0.12s ease;
-      user-select: none;
+      font-weight: 600;
+      color: var(--accent);
     }
 
-    .check-item:hover {
-      background: #f1f5f9;
-      border-color: var(--border-strong);
-    }
-
-    .check-item.checked {
-      background: var(--accent-soft);
-      border-color: var(--accent-border);
+    .tool-card:hover .launch-label {
       color: var(--accent-hover);
-      font-weight: 600;
     }
 
-    .check-item input[type="checkbox"] {
-      margin: 2px 0 0;
-      width: 15px;
-      height: 15px;
-      accent-color: var(--accent);
-      cursor: pointer;
-      flex-shrink: 0;
+    .launch-arrow {
+      transition: transform 0.15s ease;
     }
 
-    /* Fleischner Recommendation */
-    .fleischner-rec-text {
-      font-size: 15px;
-      font-weight: 600;
-      color: var(--text-primary);
-      margin: 0 0 10px;
-      line-height: 1.45;
+    .tool-card:hover .launch-arrow {
+      transform: translateX(3px);
     }
 
-    .pill-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 7px;
-      margin-bottom: 10px;
-    }
-
-    .meta-pill {
+    .tool-status {
       display: inline-flex;
       align-items: center;
       gap: 5px;
       font-size: 11.5px;
       font-weight: 600;
-      padding: 3px 9px;
-      border-radius: 999px;
-      background: var(--bg-muted);
-      color: var(--text-secondary);
-      border: 1px solid var(--border-light);
-    }
-
-    .meta-pill.risk-low {
-      background: var(--low-bg);
       color: var(--low-text);
-      border-color: var(--low-border);
+      background: var(--low-bg);
+      border: 1px solid var(--low-border);
+      padding: 2px 8px;
+      border-radius: 999px;
     }
 
-    .meta-pill.risk-high {
-      background: var(--high-bg);
-      color: var(--high-text);
-      border-color: var(--high-border);
-    }
-
-    .clinical-alert {
-      margin-top: 10px;
-      padding: 10px 12px;
-      border-radius: var(--radius-sm);
-      font-size: 12.5px;
-      line-height: 1.45;
-      border: 1px solid var(--elevated-border);
-      background: var(--elevated-bg);
-      color: var(--elevated-text);
-    }
-
-    .clinical-alert.danger {
-      border-color: var(--high-border);
-      background: var(--high-bg);
-      color: var(--high-text);
-      font-weight: 600;
-    }
-
-    .clinical-footnote {
-      margin: 10px 0 0;
-      font-size: 12px;
-      color: var(--text-muted);
-      line-height: 1.45;
-    }
-
-    /* Timeline */
-    .timeline-scroll {
-      overflow-x: auto;
-      padding-bottom: 6px;
-    }
-
-    .timeline-track {
-      display: flex;
-      align-items: stretch;
-      gap: 0;
-      min-width: min-content;
-      padding: 8px 4px 4px;
-    }
-
-    .timeline-node {
-      position: relative;
-      display: flex;
-      flex-direction: column;
-      align-items: flex-start;
-      flex: 1 1 175px;
-      min-width: 165px;
-      padding-right: 16px;
-    }
-
-    .timeline-node:last-child {
-      padding-right: 0;
-    }
-
-    .timeline-rail {
-      display: flex;
-      align-items: center;
-      width: 100%;
-      margin-bottom: 10px;
-    }
-
-    .timeline-dot {
-      width: 16px;
-      height: 16px;
+    .status-dot {
+      width: 6px;
+      height: 6px;
       border-radius: 50%;
-      background: var(--accent);
-      border: 3px solid var(--accent-soft);
-      flex-shrink: 0;
-      z-index: 1;
+      background: var(--low-dot);
     }
 
-    .timeline-node.is-baseline .timeline-dot {
-      background: #0f172a;
-      border-color: #cbd5e1;
-    }
-
-    .timeline-node.is-optional .timeline-dot {
-      background: #ffffff;
-      border: 3px solid var(--accent);
-    }
-
-    .timeline-node.is-urgent .timeline-dot {
-      background: var(--elevated-dot);
-      border-color: var(--elevated-border);
-    }
-
-    .timeline-line {
-      height: 2px;
-      flex: 1;
-      background: var(--border-strong);
-      margin-left: 6px;
-    }
-
-    .timeline-node.is-optional .timeline-line {
-      background: repeating-linear-gradient(90deg, var(--border-strong) 0 5px, transparent 5px 9px);
-    }
-
-    .timeline-node:last-child .timeline-line {
-      display: none;
-    }
-
-    .timeline-card {
-      width: 100%;
-      background: var(--bg-subtle);
-      border: 1px solid var(--border-light);
-      border-radius: var(--radius-md);
-      padding: 10px 12px;
-      flex: 1;
-    }
-
-    .timeline-node.is-baseline .timeline-card {
-      background: #f8fafc;
-      border-color: var(--border-strong);
-    }
-
-    .timeline-node.is-urgent .timeline-card {
-      background: var(--elevated-bg);
-      border-color: var(--elevated-border);
-    }
-
-    .timeline-interval {
-      font-size: 11px;
-      font-weight: 700;
-      text-transform: uppercase;
-      letter-spacing: 0.04em;
-      color: var(--accent);
-      margin-bottom: 3px;
-    }
-
-    .timeline-node.is-baseline .timeline-interval {
-      color: var(--text-secondary);
-    }
-
-    .timeline-node.is-urgent .timeline-interval {
-      color: var(--elevated-text);
-    }
-
-    .timeline-label {
-      font-size: 13px;
-      font-weight: 700;
-      color: var(--text-primary);
-      margin-bottom: 4px;
-      line-height: 1.3;
-    }
-
-    .timeline-date {
-      font-size: 12.5px;
-      font-weight: 600;
-      color: var(--text-secondary);
-      font-variant-numeric: tabular-nums;
-    }
-
-    .timeline-empty {
-      padding: 14px;
-      border-radius: var(--radius-md);
-      background: var(--low-bg);
-      border: 1px solid var(--low-border);
-      color: var(--low-text);
-      font-size: 13.5px;
-      font-weight: 600;
-    }
-
-    /* Epic Note Generator */
-    .note-toolbar {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      flex-wrap: wrap;
-    }
-
-    .copied-toast {
-      font-size: 12px;
-      font-weight: 700;
-      color: var(--low-text);
-      background: var(--low-bg);
-      border: 1px solid var(--low-border);
-      padding: 4px 9px;
-      border-radius: 999px;
-      opacity: 0;
-      transition: opacity 0.18s ease;
-      pointer-events: none;
-    }
-
-    .copied-toast.visible {
-      opacity: 1;
-    }
-
-    .epic-textarea {
-      width: 100%;
-      min-height: 315px;
-      font-family: var(--font-mono);
-      font-size: 12.5px;
-      line-height: 1.55;
-      color: var(--text-primary);
-      background: #fcfdff;
-      border: 1px solid var(--border-strong);
-      border-radius: var(--radius-md);
-      padding: 13px 14px;
-      resize: vertical;
-      white-space: pre;
-      overflow-x: auto;
-    }
-
-    .note-status-row {
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 10px;
-      margin-top: 8px;
-      font-size: 11.5px;
-      color: var(--text-muted);
-      flex-wrap: wrap;
-    }
-
-    /* Empty state */
-    .empty-prompt {
-      padding: 20px 16px;
-      border-radius: var(--radius-md);
-      background: var(--bg-subtle);
-      border: 1px dashed var(--border-strong);
-      color: var(--text-secondary);
-      text-align: center;
-      font-size: 13.5px;
-    }
-
-    .empty-prompt strong {
-      color: var(--text-primary);
-      display: block;
-      margin-bottom: 4px;
-      font-size: 14px;
-    }
-
-    /* Reference Drawer */
-    .reference-drawer {
-      margin-top: 18px;
-      background: var(--bg-subtle);
+    /* Info Strip */
+    .info-card {
+      margin-top: 22px;
+      background: var(--bg-surface);
       border: 1px solid var(--border-light);
       border-radius: var(--radius-lg);
-      box-shadow: none;
-      overflow: hidden;
-      opacity: 0.75;
-      transition: opacity 0.15s ease, background-color 0.2s ease;
-    }
-
-    .reference-drawer:hover,
-    .reference-drawer[open] {
-      opacity: 1;
-    }
-
-    .reference-drawer[open] {
-      background: var(--bg-surface);
-    }
-
-    .reference-drawer summary {
-      list-style: none;
-      cursor: pointer;
-      padding: 10px 38px;
-      position: relative;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 12px;
-      font-size: 13px;
-      font-weight: 500;
-      color: var(--text-muted);
-      background: transparent;
-      user-select: none;
-      transition: color 0.15s ease;
-    }
-
-    .reference-drawer summary:hover {
-      color: var(--text-secondary);
-    }
-
-    .reference-drawer summary::-webkit-details-marker {
-      display: none;
-    }
-
-    .drawer-chevron {
-      position: absolute;
-      right: 14px;
-      transition: transform 0.2s ease, color 0.15s ease;
-      color: var(--text-muted);
-      flex-shrink: 0;
-    }
-
-    .reference-drawer summary:hover .drawer-chevron {
-      color: var(--text-secondary);
-    }
-
-    .reference-drawer[open] .drawer-chevron {
-      transform: rotate(180deg);
-    }
-
-    .reference-content {
-      padding: 16px 20px 20px;
-      border-top: 1px solid var(--border-light);
+      padding: 16px 20px;
       display: grid;
-      grid-template-columns: repeat(3, 1fr);
+      grid-template-columns: repeat(3, minmax(0, 1fr));
       gap: 16px;
+      box-shadow: var(--shadow-sm);
     }
 
-    @media (max-width: 760px) {
-      .reference-content {
-        grid-template-columns: 1fr;
-      }
-    }
-
-    .ref-block h4 {
-      margin: 0 0 6px;
-      font-size: 13px;
+    .info-item h3 {
+      margin: 0 0 4px;
+      font-size: 12.5px;
       font-weight: 700;
-      color: var(--accent);
+      color: var(--text-primary);
     }
 
-    .ref-block ul {
+    .info-item p {
       margin: 0;
-      padding-left: 18px;
       font-size: 12.5px;
       color: var(--text-secondary);
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
-    .ref-block a {
-      color: inherit;
-      text-decoration: none;
-    }
-
-    .ref-block a:hover {
-      color: var(--accent);
-      text-decoration: underline;
+      line-height: 1.5;
     }
 
     .footer-disclaimer {
-      margin-top: 14px;
+      margin-top: 18px;
       text-align: center;
-      font-size: 11.5px;
+      font-size: 12px;
       color: var(--text-muted);
     }
 
-    /* Responsive Breakpoints (iframe & mobile friendly) */
-    @media (max-width: 960px) {
-      .workspace-grid {
+    @media (max-width: 820px) {
+      .info-card {
         grid-template-columns: 1fr;
+        gap: 12px;
       }
     }
 
@@ -1150,26 +371,9 @@
         padding: 14px 15px;
       }
 
-      .field-row-2,
-      .field-row-3 {
+      .tools-grid {
         grid-template-columns: 1fr;
       }
-
-      .metric-number {
-        font-size: 28px;
-      }
-    }
-
-    .field-error {
-      font-size: 12px;
-      font-weight: 500;
-      color: var(--high-text);
-      margin-top: 2px;
-    }
-
-    .input-invalid {
-      border-color: var(--high-dot) !important;
-      background-color: var(--high-bg) !important;
     }
   </style>
 </head>
@@ -1188,13 +392,14 @@
           </svg>
         </div>
         <div>
-          <h1 class="brand-title">iPulm.com - Incidental Nodule Program</h1>
-          <p class="brand-subtitle">Mayo / Herder Malignancy Risk, Fleischner Guidelines Decision Support Aid</p>
+          <h1 class="brand-title">iPulm.com &mdash; Clinical Decision Support</h1>
+          <p class="brand-subtitle">Stateless pulmonary nodule &amp; interventional pulmonology point-of-care tools</p>
         </div>
       </div>
+
       <div class="header-actions">
         <span class="privacy-badge"
-          title="100% client-side in active RAM. No cookies, localStorage, or server transmission.">
+          title="All tools run 100% client-side in active RAM. No cookies, localStorage, or server transmission.">
           <svg class="privacy-icon" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor"
             stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
             <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z" />
@@ -1202,1543 +407,133 @@
           </svg>
           No PHI Stored or Transmitted
         </span>
-        <button type="button" id="resetBtn" class="btn btn-reset">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M3 12a9 9 0 1 0 3-6.7L3 8" />
-            <path d="M3 3v5h5" />
-          </svg>
-          Reset / Next Patient
-        </button>
-        <div id="resetConfirmGroup" style="display: none; align-items: center; gap: 6px;">
-          <span style="font-size: 12.5px; font-weight: 600; color: var(--text-primary);">Are You Sure?</span>
-          <button type="button" id="resetConfirmYes" class="btn btn-reset" style="padding: 6px 8px;" aria-label="Yes"
-            title="Yes">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <polyline points="20 6 9 17 4 12" />
-            </svg>
-          </button>
-          <button type="button" id="resetConfirmNo" class="btn btn-secondary" style="padding: 6px 8px;" aria-label="No"
-            title="No">
-            <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"
-              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-              <line x1="18" y1="6" x2="6" y2="18" />
-              <line x1="6" y1="6" x2="18" y2="18" />
-            </svg>
-          </button>
-        </div>
       </div>
     </header>
 
-    <main class="workspace-grid">
-      <!-- LEFT PANEL: INPUTS -->
-      <section class="panel-stack" aria-label="Patient and Nodule Inputs">
-        <!-- 1. Discovery Date & Patient Factors -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title"><span class="step-num">1</span> Scan Date &amp; Patient Factors</h2>
-          </div>
-          <div class="card-body">
-            <div class="form-grid">
-              <div class="field-row-2">
-                <div class="field">
-                  <label class="field-label" for="discoveryDate">Discovery Date</label>
-                  <input type="date" id="discoveryDate" />
-                </div>
-                <div class="field">
-                  <label class="field-label" for="patientAge">Age</label>
-                  <div class="input-wrap">
-                    <input type="number" id="patientAge" class="has-unit" min="18" max="120" step="1"
-                      inputmode="numeric" />
-                    <span class="input-unit">yrs</span>
-                  </div>
-                </div>
-              </div>
+    <main>
+      <div class="section-header">
+        <h2 class="section-title">Incidental Pulmonary Nodule Program Tools</h2>
+        <span class="section-count">2 Active Tools</span>
+      </div>
 
-              <div class="field">
-                <span class="field-label">Smoking History <span class="field-hint">Current or Former</span></span>
-                <div class="segmented" role="radiogroup" aria-label="Smoking History" data-group="smoker">
-                  <button type="button" class="seg-btn active" data-value="0" aria-checked="true"
-                    role="radio">No</button>
-                  <button type="button" class="seg-btn" data-value="1" aria-checked="false" role="radio">Yes (Current /
-                    Former)</button>
-                </div>
-              </div>
-
-              <div class="field">
-                <span class="field-label">Extrathoracic Cancer Diagnosis &ge;5 Years Prior</span>
-                <div class="segmented" role="radiogroup"
-                  aria-label="Extrathoracic Cancer Diagnosis 5 or more years prior" data-group="cancer">
-                  <button type="button" class="seg-btn active" data-value="0" aria-checked="true"
-                    role="radio">No</button>
-                  <button type="button" class="seg-btn" data-value="1" aria-checked="false" role="radio">Yes</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Nodule Characteristics -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title"><span class="step-num">2</span> Nodule Characteristics</h2>
-          </div>
-          <div class="card-body">
-            <div class="form-grid">
-              <!-- Dimension Mode -->
-              <div class="field">
-                <span class="field-label">Nodule Dimensions (mm)</span>
-              </div>
-
-              <div id="dimInputsContainer" class="field-row-3">
-                <div class="field">
-                  <label class="field-label" for="longAxis">Long-Axis</label>
-                  <div class="input-wrap">
-                    <input type="number" id="longAxis" class="has-unit" min="0.5" max="100" step="0.1"
-                      inputmode="decimal" />
-                    <span class="input-unit">mm</span>
-                  </div>
-                </div>
-                <div class="field">
-                  <label class="field-label" for="shortAxis">Short-Axis</label>
-                  <div class="input-wrap">
-                    <input type="number" id="shortAxis" class="has-unit" min="0.5" max="100" step="0.1"
-                      inputmode="decimal" />
-                    <span class="input-unit">mm</span>
-                  </div>
-                </div>
-                <div class="field" id="thirdAxisField">
-                  <label class="field-label" for="thirdAxis">3rd Axis</label>
-                  <div class="input-wrap">
-                    <input type="number" id="thirdAxis" class="has-unit" min="0.5" max="100" step="0.1"
-                      inputmode="decimal" placeholder="Optional" />
-                    <span class="input-unit">mm</span>
-                  </div>
-                </div>
-              </div>
-              <div class="field-error hidden" id="dimValidationError" role="alert"></div>
-
-              <!-- Live Computed Readouts -->
-              <div class="computed-strip" aria-live="polite">
-                <div class="computed-row">
-                  <span class="computed-label">Average Diameter (rounded to nearest mm)</span>
-                  <span class="computed-value" id="avgDiamReadout">&mdash;</span>
-                </div>
-                <div id="volumeReadoutRow" class="hidden">
-                  <div class="computed-row">
-                    <span class="computed-label">Estimated Nodule Volume (ellipsoid)</span>
-                    <span class="computed-value" id="volumeReadout">&mdash;</span>
-                  </div>
-                  <div class="volume-tiers" id="volumeTiers">
-                    <span class="tier-chip" data-tier="lt100">&lt;100 mm&sup3;</span>
-                    <span class="tier-chip" data-tier="100to250">100&ndash;250 mm&sup3;</span>
-                    <span class="tier-chip" data-tier="gt250">&gt;250 mm&sup3;</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="field-row-2">
-                <div class="field">
-                  <span class="field-label">Upper Lobe Location</span>
-                  <div class="segmented" role="radiogroup" aria-label="Upper Lobe Location" data-group="upperLobe">
-                    <button type="button" class="seg-btn active" data-value="0" aria-checked="true"
-                      role="radio">No</button>
-                    <button type="button" class="seg-btn" data-value="1" aria-checked="false" role="radio">Yes</button>
-                  </div>
-                </div>
-                <div class="field">
-                  <span class="field-label">Spiculated Margins</span>
-                  <div class="segmented" role="radiogroup" aria-label="Spiculated Margins" data-group="spiculation">
-                    <button type="button" class="seg-btn active" data-value="0" aria-checked="true"
-                      role="radio">No</button>
-                    <button type="button" class="seg-btn" data-value="1" aria-checked="false" role="radio">Yes</button>
-                  </div>
-                </div>
-              </div>
-
-              <div class="field">
-                <span class="field-label">Nodule Consistency / Type</span>
-                <div class="segmented" role="radiogroup" aria-label="Nodule Consistency" data-group="consistency">
-                  <button type="button" class="seg-btn active" data-value="solid" aria-checked="true"
-                    role="radio">Solid</button>
-                  <button type="button" class="seg-btn" data-value="ggn" aria-checked="false" role="radio">Ground-Glass
-                    (GGN)</button>
-                  <button type="button" class="seg-btn" data-value="part-solid" aria-checked="false"
-                    role="radio">Part-Solid</button>
-                </div>
-              </div>
-
-              <div id="solidComponentBox" class="conditional-box hidden">
-                <div class="field">
-                  <label class="field-label" for="solidComponentSize">
-                    Solid Component Size (optional)
-                    <span class="field-hint">&ge;6 mm warrants heightened suspicion</span>
-                  </label>
-                  <div class="input-wrap">
-                    <input type="number" id="solidComponentSize" class="has-unit" min="0" max="100" step="0.1"
-                      inputmode="decimal" />
-                    <span class="input-unit">mm</span>
-                  </div>
-                </div>
-              </div>
-
-              <div class="field">
-                <span class="field-label">Multiplicity</span>
-                <div class="segmented" role="radiogroup" aria-label="Nodule Multiplicity" data-group="multiplicity">
-                  <button type="button" class="seg-btn active" data-value="single" aria-checked="true"
-                    role="radio">Single</button>
-                  <button type="button" class="seg-btn" data-value="multiple" aria-checked="false"
-                    role="radio">Multiple</button>
-                </div>
-              </div>
-
-              <!-- Clinical Risk Tier Override -->
-              <div class="field">
-                <div class="field-label">
-                  <span>Fleischner Clinical Risk Tier</span>
-                  <button type="button" id="resetRiskAutoBtn" class="btn btn-ghost hidden">Reset to Auto</button>
-                </div>
-                <div class="segmented" role="radiogroup" aria-label="Clinical Risk Tier" data-group="clinicalRisk">
-                  <button type="button" class="seg-btn active-low" data-value="low" aria-checked="true" role="radio">Low
-                    Risk</button>
-                  <button type="button" class="seg-btn" data-value="high" aria-checked="false" role="radio">High
-                    Risk</button>
-                </div>
-                <span class="field-hint" id="riskTierHint">Auto-selects High Risk if baseline Mayo risk &gt;5% (or
-                  override manually).</span>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Optional FDG-PET/CT -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title"><span class="step-num">3</span> FDG-PET/CT Integration</h2>
-          </div>
-          <div class="card-body" id="petBody">
-            <p class="field-hint hidden" id="petOffHint" style="margin: 0;">Toggle on to incorporate FDG-PET/CT uptake
-              using
-              the Herder post-PET malignancy model.</p>
-            <div id="petControls" class="form-grid">
-              <div class="field">
-                <label class="field-label" for="petUptake">FDG Avidity / Uptake</label>
-                <div class="segmented" role="radiogroup" aria-label="FDG Avidity" data-group="petUptake">
-                  <button type="button" class="seg-btn active" data-value="not_performed" aria-checked="true"
-                    role="radio">Not Performed</button>
-                  <button type="button" class="seg-btn" data-value="none" aria-checked="false"
-                    role="radio">None</button>
-                  <button type="button" class="seg-btn" data-value="faint" aria-checked="false"
-                    role="radio">Faint</button>
-                  <button type="button" class="seg-btn" data-value="moderate" aria-checked="false"
-                    role="radio">Moderate</button>
-                  <button type="button" class="seg-btn" data-value="intense" aria-checked="false"
-                    role="radio">Intense</button>
-                </div>
-              </div>
-            </div>
-          </div>
-        </div>
-      </section>
-
-      <!-- RIGHT PANEL: OUTPUT DASHBOARD -->
-      <section class="panel-stack" aria-label="Clinical Decision Support Output">
-        <!-- 1. Risk Score & Triage Card -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Malignancy Risk &amp; Clinical Triage</h2>
-            <span class="field-hint" id="activeModelTag">Mayo Clinic SPN Model</span>
-          </div>
-          <div class="card-body">
-            <div id="riskEmptyState" class="empty-prompt">
-              <strong>Enter Patient Age and Nodule Dimensions</strong>
-              Provide age, short-axis, and long-axis diameters to compute Mayo/Herder malignancy probability, Fleischner
-              guidelines, follow-up dates, and the EHR note.
-            </div>
-
-            <div id="riskResultsContainer" class="hidden">
-              <div class="risk-hero-grid">
-                <div class="metric-box" id="mayoMetricBox">
-                  <span class="metric-label">Baseline Risk (Mayo Model)</span>
-                  <span class="metric-number" id="mayoRiskValue">0.0%</span>
-                  <span class="metric-sub" id="mayoRiskSub">Pre-PET malignancy probability</span>
-                </div>
-                <div class="metric-box hidden" id="herderMetricBox">
-                  <span class="metric-label">Post-PET Risk (Herder Model)</span>
-                  <span class="metric-number" id="herderRiskValue">0.0%</span>
-                  <span class="metric-sub" id="herderRiskSub">Active score for clinical triage</span>
-                </div>
-              </div>
-
-              <div class="risk-bar-wrap" aria-hidden="true">
-                <div class="risk-bar-labels" style="margin-top: 0; margin-bottom: 6px;">
-                  <span style="left: 0;">0%</span>
-                  <span style="left: 5%;">5%</span>
-                  <span style="left: 65%; transform: translateX(-50%);">65%</span>
-                  <span style="right: 0;">100%</span>
-                </div>
-                <div class="risk-bar-track">
-                  <div class="risk-bar-marker" id="riskBarMarker" style="left: 0%;"></div>
-                </div>
-                <div class="risk-bar-labels">
-                  <span style="left: 2.5%; transform: translateX(-50%);">Low</span>
-                  <span style="left: 35%; transform: translateX(-50%);">Intermediate</span>
-                  <span style="left: 82.5%; transform: translateX(-50%);">High</span>
-                </div>
-              </div>
-
-              <div class="triage-banner" id="triageBanner" role="status">
-                <span class="triage-icon" id="triageIcon" aria-hidden="true"></span>
-                <span id="triageText"></span>
-              </div>
-
-              <!-- >5% Workup Checkboxes -->
-              <div id="workupPanel" class="workup-panel hidden">
-                <h3 class="workup-title">Select Ordered Workup Steps (Populates EHR Note)</h3>
-                <div class="workup-grid" id="workupGrid">
-                  <label class="check-item">
-                    <input type="checkbox" value="Short-Term Surveillance CT" data-workup="short-term-ct" />
-                    <span>Short-Term Surveillance CT</span>
-                  </label>
-                  <label class="check-item">
-                    <input type="checkbox" value="PET/CT" data-workup="pet-ct" />
-                    <span>PET/CT</span>
-                  </label>
-                  <label class="check-item">
-                    <input type="checkbox" value="Blood Markers / Biomarkers" data-workup="biomarkers" />
-                    <span>Blood Markers / Biomarkers</span>
-                  </label>
-                  <label class="check-item">
-                    <input type="checkbox" value="Tissue Biopsy (CT-guided / Navigational Bronchoscopy)"
-                      data-workup="biopsy" />
-                    <span>Tissue Biopsy (CT-guided / Navigational Bronchoscopy)</span>
-                  </label>
-                  <label class="check-item">
-                    <input type="checkbox" value="Thoracic Surgery Consultation" data-workup="surgery" />
-                    <span>Thoracic Surgery Consultation</span>
-                  </label>
-                  <label class="check-item">
-                    <input type="checkbox" value="Empiric Stereotactic Radiation (SBRT)" data-workup="sbrt" />
-                    <span>Empiric Stereotactic Radiation (SBRT)</span>
-                  </label>
-                  <label class="check-item">
-                    <input type="checkbox" value="Multidisciplinary Tumor Board Discussion" data-workup="tumor-board" />
-                    <span>Multidisciplinary Tumor Board Discussion</span>
-                  </label>
-                </div>
-                <div id="highProbWorkupCaution" class="clinical-alert danger hidden" role="alert"
-                  style="margin-top: 10px;"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 2. Fleischner Recommendation Card -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">2017 Fleischner Society Guideline Recommendation</h2>
-          </div>
-          <div class="card-body">
-            <div id="fleischnerEmptyState" class="empty-prompt">
-              <strong>Awaiting Nodule Measurements</strong>
-              Fleischner surveillance guidance updates automatically from rounded average diameter, consistency,
-              multiplicity, and clinical risk tier.
-            </div>
-            <div id="fleischnerResultsContainer" class="hidden">
-              <div class="pill-row" id="fleischnerMetaPills"></div>
-              <p class="fleischner-rec-text" id="fleischnerRecText"></p>
-              <div id="partSolidAlert" class="clinical-alert danger hidden"></div>
-              <div id="ageAlert" class="clinical-alert hidden"></div>
-              <div id="multiplicityFootnote" class="clinical-alert hidden">
-                When multiple nodules are present, the most suspicious nodule guides individualized management.
-              </div>
-              <p class="clinical-footnote">
-                Applicability: 2017 Fleischner Society guidelines apply to incidental pulmonary nodules in patients
-                &ge;35 years without known active malignancy or immunosuppression (not intended for lung cancer
-                screening).
-              </p>
-            </div>
-          </div>
-        </div>
-
-        <!-- 3. Follow-Up Timeline Graphic -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">Follow-Up Imaging Timeline</h2>
-            <span class="field-hint" id="timelineAnchorLabel">Anchored to Discovery Date</span>
-          </div>
-          <div class="card-body">
-            <div id="timelineEmptyState" class="empty-prompt">
-              <strong>No Timeline Generated Yet</strong>
-              Target follow-up scan dates and intervals will render here once measurements are entered.
-            </div>
-            <div id="timelineContainer" class="hidden">
-              <div class="timeline-scroll">
-                <div class="timeline-track" id="timelineTrack"></div>
-              </div>
-            </div>
-          </div>
-        </div>
-
-        <!-- 4. Epic EHR Plain-Text Note Generator -->
-        <div class="card">
-          <div class="card-header">
-            <h2 class="card-title">EHR Plain-Text Note</h2>
-            <div class="note-toolbar">
-              <span class="copied-toast" id="copiedToast" role="status" aria-live="polite">Copied!</span>
-              <button type="button" id="resyncNoteBtn" class="btn btn-secondary hidden"
-                style="padding: 6px 11px; font-size: 12px;">Re-sync Note</button>
-              <button type="button" id="copyNoteBtn" class="btn btn-primary"
-                style="padding: 7px 13px; font-size: 13px;">
-                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                  <rect x="9" y="9" width="13" height="13" rx="2" ry="2" />
-                  <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" />
+      <div class="tools-grid">
+        <!-- Tool 1: Nodule Risk Calculator -->
+        <a href="nodule-risk-calculator.html" class="tool-card">
+          <div class="tool-card-top">
+            <div class="tool-card-header">
+              <div class="tool-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 3v10" />
+                  <path d="M12 8c-2.5 0-5 2-6 5.5S5.5 20 8 20c2 0 3.5-1.5 4-3.5" />
+                  <path d="M12 8c2.5 0 5 2 6 5.5S18.5 20 16 20c-2 0-3.5-1.5-4-3.5" />
+                  <circle cx="15.5" cy="13.5" r="1.5" fill="currentColor" stroke="none" />
                 </svg>
-                Copy to Clipboard
-              </button>
+              </div>
+              <span class="tool-category-pill">Initial Evaluation</span>
+            </div>
+
+            <div>
+              <h3 class="tool-title">Incidental Nodule Risk &amp; Fleischner Calculator</h3>
+            </div>
+
+            <p class="tool-description">
+              Estimate pre-test probability of malignancy using validated Mayo Clinic and Herder (PET-CT) models, pair
+              with 2017 Fleischner Society management intervals, and generate structured EHR clinic notes.
+            </p>
+
+            <div class="tool-features">
+              <span class="feature-tag">Mayo &amp; Herder Models</span>
+              <span class="feature-tag">Fleischner 2017</span>
+              <span class="feature-tag">Follow-Up Timeline</span>
+              <span class="feature-tag">EHR Note Builder</span>
             </div>
           </div>
-          <div class="card-body">
-            <textarea id="epicNoteArea" class="epic-textarea" spellcheck="false"
-              aria-label="EHR Plain-Text Clinical Note"
-              placeholder="Enter patient and nodule data on the left to generate a plain-text clinical note ready for EHR..."></textarea>
-            <div class="note-status-row">
-              <span id="noteSyncStatus"></span>
+
+          <div class="tool-card-footer">
+            <span class="tool-status"><span class="status-dot"></span>Active</span>
+            <span class="launch-label">
+              Open Tool
+              <svg class="launch-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </span>
+          </div>
+        </a>
+
+        <!-- Tool 2: Longitudinal Nodule Surveillance Tracker -->
+        <a href="nodule-surveillance-tracker.html" class="tool-card">
+          <div class="tool-card-top">
+            <div class="tool-card-header">
+              <div class="tool-icon" aria-hidden="true">
+                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"
+                  stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M3 17l6-6 4 4 8-8" />
+                  <path d="M17 7h4v4" />
+                  <circle cx="9" cy="11" r="1.5" fill="currentColor" stroke="none" />
+                  <circle cx="13" cy="15" r="1.5" fill="currentColor" stroke="none" />
+                </svg>
+              </div>
+              <span class="tool-category-pill">Longitudinal Follow-Up</span>
+            </div>
+
+            <div>
+              <h3 class="tool-title">Longitudinal Nodule Surveillance &amp; VDT Tracker</h3>
+            </div>
+
+            <p class="tool-description">
+              Compare baseline discovery CT and serial follow-up scans to calculate axial diameter deltas, 3-axis
+              volumetric growth, Volume Doubling Time (VDT), trajectory charts, and surveillance summaries.
+            </p>
+
+            <div class="tool-features">
+              <span class="feature-tag">Volume Doubling Time (VDT)</span>
+              <span class="feature-tag">Serial CT Comparison</span>
+              <span class="feature-tag">Growth Trajectory Graph</span>
+              <span class="feature-tag">EHR Note Builder</span>
             </div>
           </div>
+
+          <div class="tool-card-footer">
+            <span class="tool-status"><span class="status-dot"></span>Active</span>
+            <span class="launch-label">
+              Open Tool
+              <svg class="launch-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
+                stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                <line x1="5" y1="12" x2="19" y2="12" />
+                <polyline points="12 5 19 12 12 19" />
+              </svg>
+            </span>
+          </div>
+        </a>
+      </div>
+
+      <section class="info-card" aria-label="Platform Architecture">
+        <div class="info-item">
+          <h3>Zero Data Persistence</h3>
+          <p>All calculations execute strictly in browser memory with no cookies, localStorage, analytics, or external
+            network requests.</p>
+        </div>
+        <div class="info-item">
+          <h3>Evidence-Based Models</h3>
+          <p>Built on peer-reviewed pulmonary nodule guidelines including Fleischner Society 2017, BTS, NELSON, Mayo,
+            and Herder criteria.</p>
+        </div>
+        <div class="info-item">
+          <h3>EHR-Ready Documentation</h3>
+          <p>Each tool generates clean, structured plain-text summaries formatted for one-click copy into clinic notes.
+          </p>
         </div>
       </section>
     </main>
 
-    <!-- Collapsible Reference Drawer -->
-    <details class="reference-drawer" style="margin-top: 18px;">
-      <summary>
-        <span>Fleischner Practical Points, Measurement Criteria &amp; Literature References</span>
-        <svg class="drawer-chevron" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor"
-          stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-          <polyline points="6 9 12 15 18 9" />
-        </svg>
-      </summary>
-      <div class="reference-content">
-        <div class="ref-block">
-          <h4>CT Acquisition &amp; Windowing</h4>
-          <ul>
-            <li>Acquire contiguous thin-section CT images (<strong>&le;1.5 mm</strong> slice thickness, typically 1.0
-              mm) to avoid partial-volume averaging.</li>
-            <li>Measure solid and ground-glass components on <strong>lung windows</strong> using a
-              high-spatial-frequency (sharp) reconstruction filter.</li>
-            <li>Evaluate the solid component of part-solid nodules on lung windows (and confirm on
-              soft-tissue/mediastinal windows if needed).</li>
-          </ul>
-        </div>
-        <div class="ref-block">
-          <h4>Nodule Measurement &amp; Rounding</h4>
-          <ul>
-            <li>Measure both <strong>long-axis</strong> and perpendicular <strong>short-axis</strong> diameters in the
-              axial plane (or coronal/sagittal if largest dimension is non-axial).</li>
-            <li>Calculate the mean diameter as <strong>(Short + Long) / 2</strong> and <strong>round to the nearest
-                whole millimeter</strong> for risk scoring and Fleischner thresholds.</li>
-            <li>Ellipsoid volume estimate: <strong>(&pi;/6) &times; D1 &times; D2 &times; D3</strong>. Reference tiers:
-              &lt;100 mm&sup3;, 100&ndash;250 mm&sup3;, and &gt;250 mm&sup3;.</li>
-          </ul>
-        </div>
-        <div class="ref-block">
-          <h4>Growth Definition &amp; Exceptions</h4>
-          <ul>
-            <li>Significant interval growth is defined as an increase of <strong>&ge;2 mm</strong> in mean diameter (or
-              &ge;25% volume increase) on serial thin-section CT.</li>
-            <li><strong>Perifissural / Subpleural Nodules:</strong> Smooth, triangular, or lentiform solid nodules
-              &lt;10 mm attached to a fissure or pleura typically represent benign intrapulmonary lymph nodes and do not
-              require routine follow-up.</li>
-          </ul>
-        </div>
-        <div class="ref-block" style="grid-column: 1 / -1;">
-          <h4>Literature References</h4>
-          <ul>
-            <li><a href="https://www.ncbi.nlm.nih.gov/pubmed/28240562" target="_blank"
-                rel="noopener noreferrer">MacMahon H,
-                Naidich D, Goo J et al. Guidelines for Management of Incidental Pulmonary Nodules Detected on CT Images:
-                From the Fleischner Society 2017. <em>Radiology</em>. 2017;284(1):228-43.</a></li>
-            <li><a href="https://www.ncbi.nlm.nih.gov/pubmed/9129544" target="_blank" rel="noopener noreferrer">Swensen
-                SJ,
-                Silverstein MD, Ilstrup DM, Schleck CD, Edell ES. The probability of malignancy in solitary pulmonary
-                nodules. Application to small radiologically indeterminate nodules. <em>Arch Intern Med</em>.
-                1997;157(8):849-55.</a></li>
-            <li><a href="https://www.ncbi.nlm.nih.gov/pubmed/16236914" target="_blank" rel="noopener noreferrer">Herder
-                GJ,
-                Van tinteren H, Golding RP, et al. Clinical prediction model to characterize pulmonary nodules:
-                validation and added value of 18F-fluorodeoxyglucose positron emission tomography. <em>Chest</em>.
-                2005;128(4):2490-6.</a></li>
-            <li><a href="https://www.ncbi.nlm.nih.gov/pubmed/17965070" target="_blank" rel="noopener noreferrer">Schultz
-                EM,
-                Sanders GD, Trotter PR, et al. Validation of two models to estimate the probability of malignancy in
-                patients with solitary pulmonary nodules. <em>Thorax</em>. 2008;63(4):335-41.</a></li>
-            <li><a href="https://www.ncbi.nlm.nih.gov/pubmed/25864782" target="_blank"
-                rel="noopener noreferrer">Al-ameri A,
-                Malhotra P, Thygesen H, et al. Risk of malignancy in pulmonary nodules: A validation study of four
-                prediction models. <em>Lung Cancer</em>. 2015;89(1):27-30.</a></li>
-          </ul>
-        </div>
-      </div>
-    </details>
-
-    <p class="footer-disclaimer" style="margin-top: 18px; font-size: 13.5px;">
-      Do not apply Fleischner guidelines to patients &lt;35 years, patients with
-      known active malignancy, immunocompromised patients, or lung cancer screening (use Lung-RADS).
-    </p>
-
     <p class="footer-disclaimer">
-      Clinical decision-support aid for qualified healthcare providers. Always integrate imaging review, prior
-      comparisons, and patient preferences.
+      Clinical decision-support suite for qualified healthcare providers. Always integrate direct imaging review,
+      multidisciplinary input, and patient preferences.
     </p>
   </div>
-
-  <script>
-    (function () {
-      "use strict";
-
-      // Strict in-memory state (no localStorage, sessionStorage, cookies, or IndexedDB)
-      const PET_POINTS = {
-        none: { points: 0, label: "No" },
-        faint: { points: 2.322, label: "Faint" },
-        moderate: { points: 4.617, label: "Moderate" },
-        intense: { points: 4.771, label: "Intense" }
-      };
-
-      const CONSISTENCY_LABELS = {
-        solid: "Solid",
-        ggn: "Ground-Glass",
-        "part-solid": "Part-Solid"
-      };
-
-      function getTodayISO() {
-        const now = new Date();
-        const y = now.getFullYear();
-        const m = String(now.getMonth() + 1).padStart(2, "0");
-        const d = String(now.getDate()).padStart(2, "0");
-        return y + "-" + m + "-" + d;
-      }
-
-      function createInitialState() {
-        return {
-          discoveryDate: getTodayISO(),
-          age: "",
-          smoker: 0,
-          cancer: 0,
-          shortAxis: "",
-          longAxis: "",
-          thirdAxis: "",
-          upperLobe: 0,
-          spiculation: 0,
-          consistency: "solid",
-          solidComponentSize: "",
-          multiplicity: "single",
-          clinicalRiskOverride: null, // null = auto, "low" or "high" = manual
-          petEnabled: true,
-          petUptake: "not_performed",
-          selectedWorkup: [],
-          noteManuallyEdited: false
-        };
-      }
-
-      let state = createInitialState();
-
-      // DOM References
-      const els = {
-        resetBtn: document.getElementById("resetBtn"),
-        discoveryDate: document.getElementById("discoveryDate"),
-        patientAge: document.getElementById("patientAge"),
-        dimInputsContainer: document.getElementById("dimInputsContainer"),
-        shortAxis: document.getElementById("shortAxis"),
-        longAxis: document.getElementById("longAxis"),
-        thirdAxis: document.getElementById("thirdAxis"),
-        thirdAxisField: document.getElementById("thirdAxisField"),
-        dimValidationError: document.getElementById("dimValidationError"),
-        avgDiamReadout: document.getElementById("avgDiamReadout"),
-        volumeReadoutRow: document.getElementById("volumeReadoutRow"),
-        volumeReadout: document.getElementById("volumeReadout"),
-        volumeTiers: document.getElementById("volumeTiers"),
-        solidComponentBox: document.getElementById("solidComponentBox"),
-        solidComponentSize: document.getElementById("solidComponentSize"),
-        resetRiskAutoBtn: document.getElementById("resetRiskAutoBtn"),
-        riskTierHint: document.getElementById("riskTierHint"),
-        petOffHint: document.getElementById("petOffHint"),
-        petControls: document.getElementById("petControls"),
-
-        activeModelTag: document.getElementById("activeModelTag"),
-        riskEmptyState: document.getElementById("riskEmptyState"),
-        riskResultsContainer: document.getElementById("riskResultsContainer"),
-        mayoMetricBox: document.getElementById("mayoMetricBox"),
-        mayoRiskValue: document.getElementById("mayoRiskValue"),
-        mayoRiskSub: document.getElementById("mayoRiskSub"),
-        herderMetricBox: document.getElementById("herderMetricBox"),
-        herderRiskValue: document.getElementById("herderRiskValue"),
-        herderRiskSub: document.getElementById("herderRiskSub"),
-        riskBarMarker: document.getElementById("riskBarMarker"),
-        triageBanner: document.getElementById("triageBanner"),
-        triageIcon: document.getElementById("triageIcon"),
-        triageText: document.getElementById("triageText"),
-        workupPanel: document.getElementById("workupPanel"),
-        workupGrid: document.getElementById("workupGrid"),
-        highProbWorkupCaution: document.getElementById("highProbWorkupCaution"),
-
-        fleischnerEmptyState: document.getElementById("fleischnerEmptyState"),
-        fleischnerResultsContainer: document.getElementById("fleischnerResultsContainer"),
-        fleischnerMetaPills: document.getElementById("fleischnerMetaPills"),
-        fleischnerRecText: document.getElementById("fleischnerRecText"),
-        partSolidAlert: document.getElementById("partSolidAlert"),
-        ageAlert: document.getElementById("ageAlert"),
-        multiplicityFootnote: document.getElementById("multiplicityFootnote"),
-
-        timelineAnchorLabel: document.getElementById("timelineAnchorLabel"),
-        timelineEmptyState: document.getElementById("timelineEmptyState"),
-        timelineContainer: document.getElementById("timelineContainer"),
-        timelineTrack: document.getElementById("timelineTrack"),
-
-        epicNoteArea: document.getElementById("epicNoteArea"),
-        copyNoteBtn: document.getElementById("copyNoteBtn"),
-        resyncNoteBtn: document.getElementById("resyncNoteBtn"),
-        copiedToast: document.getElementById("copiedToast"),
-        noteSyncStatus: document.getElementById("noteSyncStatus")
-      };
-
-      // Date Helpers (local timezone safe, no UTC shift)
-      function parseISODate(isoStr) {
-        if (!isoStr || !/^\d{4}-\d{2}-\d{2}$/.test(isoStr)) {
-          return parseISODate(getTodayISO());
-        }
-        const parts = isoStr.split("-").map(Number);
-        return new Date(parts[0], parts[1] - 1, parts[2]);
-      }
-
-      function addMonths(dateObj, months) {
-        const year = dateObj.getFullYear();
-        const month = dateObj.getMonth() + months;
-        const day = dateObj.getDate();
-        const target = new Date(year, month, 1);
-        const maxDay = new Date(target.getFullYear(), target.getMonth() + 1, 0).getDate();
-        target.setDate(Math.min(day, maxDay));
-        return target;
-      }
-
-      const MONTH_NAMES = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
-
-      function formatDisplayDate(dateObj) {
-        return MONTH_NAMES[dateObj.getMonth()] + " " + dateObj.getDate() + ", " + dateObj.getFullYear();
-      }
-
-      function formatMMDDYYYY(dateObj) {
-        const m = String(dateObj.getMonth() + 1).padStart(2, "0");
-        const d = String(dateObj.getDate()).padStart(2, "0");
-        return m + "/" + d + "/" + dateObj.getFullYear();
-      }
-
-      function formatNumberClean(val) {
-        const n = Number(val);
-        if (!Number.isFinite(n)) return "";
-        return Number.isInteger(n) ? String(n) : String(parseFloat(n.toFixed(1)));
-      }
-
-      // Clinical Math Engine
-      function computeMetrics() {
-        const age = parseFloat(state.age);
-        const shortVal = parseFloat(state.shortAxis);
-        const longVal = parseFloat(state.longAxis);
-        const thirdVal = parseFloat(state.thirdAxis);
-        const solidCompVal = parseFloat(state.solidComponentSize);
-
-        const hasDims = Number.isFinite(shortVal) && shortVal > 0 && Number.isFinite(longVal) && longVal > 0;
-        const avgDiameter = hasDims ? Math.round((shortVal + longVal) / 2) : null;
-
-        const hasVolume =
-          hasDims &&
-          Number.isFinite(thirdVal) &&
-          thirdVal > 0;
-        const volumeMm3 = hasVolume ? Math.round((Math.PI / 6) * shortVal * longVal * thirdVal) : null;
-
-        const hasAge = Number.isFinite(age) && age > 0;
-        const canCalculateRisk = hasAge && avgDiameter !== null;
-
-        let mayoProb = null;
-        let herderProb = null;
-        let activeProb = null;
-
-        if (canCalculateRisk) {
-          const x =
-            0.0391 * age +
-            0.1274 * avgDiameter +
-            0.7917 * state.smoker +
-            1.3388 * state.cancer +
-            0.7838 * state.upperLobe +
-            1.0407 * state.spiculation -
-            6.8272;
-          mayoProb = (100 * Math.exp(x)) / (1 + Math.exp(x));
-
-          const petPerformed = state.petEnabled && state.petUptake !== "not_performed";
-          if (petPerformed) {
-            const pDecimal = mayoProb / 100;
-            const petPts = PET_POINTS[state.petUptake].points;
-            const y = -4.739 + 3.691 * pDecimal + petPts;
-            herderProb = 100 / (1 + Math.exp(-y));
-            activeProb = herderProb;
-          } else {
-            activeProb = mayoProb;
-          }
-        }
-
-        // Clinical Risk Tier (Auto-select High Risk if baseline Mayo > 5%, else Low Risk; unless manually overridden)
-        const autoRiskTier = mayoProb !== null && mayoProb > 5 ? "high" : "low";
-        const effectiveRiskTier = state.clinicalRiskOverride !== null ? state.clinicalRiskOverride : autoRiskTier;
-
-        return {
-          age: hasAge ? age : null,
-          shortVal: hasDims ? shortVal : null,
-          longVal: hasDims ? longVal : null,
-          thirdVal: hasVolume ? thirdVal : null,
-          solidCompVal: Number.isFinite(solidCompVal) && solidCompVal >= 0 ? solidCompVal : null,
-          hasDims,
-          avgDiameter,
-          hasVolume,
-          volumeMm3,
-          canCalculateRisk,
-          mayoProb,
-          herderProb,
-          activeProb,
-          autoRiskTier,
-          effectiveRiskTier
-        };
-      }
-
-      // 2017 Fleischner Decision Matrix
-      function getFleischnerGuidance(metrics) {
-        if (!metrics.hasDims || metrics.avgDiameter === null) return null;
-
-        const d = metrics.avgDiameter;
-        const isHigh = metrics.effectiveRiskTier === "high";
-        const mult = state.multiplicity; // "single" | "multiple"
-        const type = state.consistency;  // "solid" | "ggn" | "part-solid"
-
-        let recommendation = "";
-        let sizeCategory = "";
-        let milestones = [];
-        let partSolidWarning = null;
-
-        if (type === "solid" && mult === "single") {
-          if (d < 6) {
-            sizeCategory = "<6 mm (<100 mm3)";
-            if (!isHigh) {
-              recommendation = "No routine follow-up required.";
-              milestones = [];
-            } else {
-              recommendation = "Optional CT at 12 months (particularly with suspicious morphology and/or upper lobe location).";
-              milestones = [
-                { label: "Optional Follow-Up CT", intervalLabel: "+12 Months", startMonths: 12, endMonths: 12, optional: true }
-              ];
-            }
-          } else if (d <= 8) {
-            sizeCategory = "6-8 mm (100-250 mm3)";
-            if (!isHigh) {
-              recommendation = "CT at 6-12 months, then consider CT at 18-24 months.";
-              milestones = [
-                { label: "Follow-Up CT", intervalLabel: "+6-12 Months", startMonths: 6, endMonths: 12, optional: false },
-                { label: "Consider Follow-Up CT", intervalLabel: "+18-24 Months", startMonths: 18, endMonths: 24, optional: true }
-              ];
-            } else {
-              recommendation = "CT at 6-12 months, then CT at 18-24 months.";
-              milestones = [
-                { label: "Follow-Up CT", intervalLabel: "+6-12 Months", startMonths: 6, endMonths: 12, optional: false },
-                { label: "Follow-Up CT", intervalLabel: "+18-24 Months", startMonths: 18, endMonths: 24, optional: false }
-              ];
-            }
-          } else {
-            sizeCategory = ">8 mm (>250 mm3)";
-            recommendation = "Consider CT at 3 months, PET-CT, or tissue sampling.";
-            milestones = [
-              { label: "3-Month CT, PET-CT, or Tissue Sampling", intervalLabel: "+3 Months", startMonths: 3, endMonths: 3, urgent: true }
-            ];
-          }
-        } else if (type === "solid" && mult === "multiple") {
-          if (d < 6) {
-            sizeCategory = "<6 mm (<100 mm3)";
-            if (!isHigh) {
-              recommendation = "No routine follow-up required.";
-              milestones = [];
-            } else {
-              recommendation = "Optional CT at 12 months.";
-              milestones = [
-                { label: "Optional Follow-Up CT", intervalLabel: "+12 Months", startMonths: 12, endMonths: 12, optional: true }
-              ];
-            }
-          } else if (d <= 8) {
-            sizeCategory = "6-8 mm (100-250 mm3)";
-            if (!isHigh) {
-              recommendation = "CT at 3-6 months, then consider CT at 18-24 months.";
-              milestones = [
-                { label: "Follow-Up CT", intervalLabel: "+3-6 Months", startMonths: 3, endMonths: 6, optional: false },
-                { label: "Consider Follow-Up CT", intervalLabel: "+18-24 Months", startMonths: 18, endMonths: 24, optional: true }
-              ];
-            } else {
-              recommendation = "CT at 3-6 months, then CT at 18-24 months.";
-              milestones = [
-                { label: "Follow-Up CT", intervalLabel: "+3-6 Months", startMonths: 3, endMonths: 6, optional: false },
-                { label: "Follow-Up CT", intervalLabel: "+18-24 Months", startMonths: 18, endMonths: 24, optional: false }
-              ];
-            }
-          } else {
-            sizeCategory = ">8 mm (>250 mm3)";
-            recommendation = "CT at 3-6 months, then consider CT at 18-24 months.";
-            milestones = [
-              { label: "Follow-Up CT", intervalLabel: "+3-6 Months", startMonths: 3, endMonths: 6, urgent: true },
-              { label: "Consider Follow-Up CT", intervalLabel: "+18-24 Months", startMonths: 18, endMonths: 24, optional: true }
-            ];
-          }
-        } else if (type === "ggn" && mult === "single") {
-          if (d < 6) {
-            sizeCategory = "<6 mm (<100 mm3)";
-            recommendation = "No routine follow-up required.";
-            milestones = [];
-          } else {
-            sizeCategory = ">=6 mm (>100 mm3)";
-            recommendation = "CT at 6-12 months, then if persistent, CT every 2 years until 5 years.";
-            milestones = [
-              { label: "Confirm Persistence CT", intervalLabel: "+6-12 Months", startMonths: 6, endMonths: 12, optional: false },
-              { label: "Biennial Surveillance CT", intervalLabel: "+3 Years", startMonths: 36, endMonths: 36, optional: false },
-              { label: "5-Year Surveillance CT", intervalLabel: "+5 Years", startMonths: 60, endMonths: 60, optional: false }
-            ];
-          }
-        } else if (type === "part-solid" && mult === "single") {
-          if (d < 6) {
-            sizeCategory = "<6 mm (<100 mm3)";
-            recommendation = "No routine follow-up required (note: part-solid nodules cannot be discerned as such when <6 mm).";
-            milestones = [];
-          } else {
-            sizeCategory = ">=6 mm (>100 mm3)";
-            recommendation = "CT at 3-6 months, then if persistent and solid component remains <6 mm, annual CT until 5 years.";
-            milestones = [
-              { label: "Confirm Persistence CT", intervalLabel: "+3-6 Months", startMonths: 3, endMonths: 6, optional: false },
-              { label: "Annual CT (Year 1)", intervalLabel: "+1 Year", startMonths: 12, endMonths: 12, optional: false },
-              { label: "Annual CT (Years 2-4)", intervalLabel: "+2 to +4 Years", startMonths: 24, endMonths: 48, optional: false },
-              { label: "Final Annual CT (Year 5)", intervalLabel: "+5 Years", startMonths: 60, endMonths: 60, optional: false }
-            ];
-            if (metrics.solidCompVal !== null && metrics.solidCompVal >= 6) {
-              partSolidWarning =
-                "Highly suspicious: Solid component is " +
-                formatNumberClean(metrics.solidCompVal) +
-                " mm (>=6 mm). Consider further diagnostic evaluation (PET-CT, biopsy, or surgical resection).";
-            }
-          }
-        } else {
-          // Subsolid (GGN or Part-Solid) — Multiple
-          if (d < 6) {
-            sizeCategory = "<6 mm (<100 mm3)";
-            recommendation = "CT at 3-6 months, then if stable, consider CT at 2 and 4 years in high-risk patients.";
-            milestones = [
-              { label: "Follow-Up CT", intervalLabel: "+3-6 Months", startMonths: 3, endMonths: 6, optional: false }
-            ];
-            if (isHigh) {
-              milestones.push(
-                { label: "Consider Follow-Up CT", intervalLabel: "+2 Years", startMonths: 24, endMonths: 24, optional: true },
-                { label: "Consider Follow-Up CT", intervalLabel: "+4 Years", startMonths: 48, endMonths: 48, optional: true }
-              );
-            }
-          } else {
-            sizeCategory = ">=6 mm (>100 mm3)";
-            recommendation = "CT at 3-6 months, then subsequent management based on the most suspicious nodule(s).";
-            milestones = [
-              { label: "Follow-Up CT", intervalLabel: "+3-6 Months", startMonths: 3, endMonths: 6, optional: false },
-              { label: "Individualized Follow-Up (Most Suspicious Nodule)", intervalLabel: "Subsequent", customDateText: "Per dominant/most suspicious nodule", optional: true }
-            ];
-            if (type === "part-solid" && metrics.solidCompVal !== null && metrics.solidCompVal >= 6) {
-              partSolidWarning =
-                "Highly suspicious: Solid component is " +
-                formatNumberClean(metrics.solidCompVal) +
-                " mm (>=6 mm). Consider further diagnostic evaluation (PET-CT, biopsy, or surgical resection).";
-            }
-          }
-        }
-
-        // If >5% triage and provider selected Short-Term Surveillance CT, ensure a 3-month CT milestone is represented
-        const isElevated = metrics.activeProb !== null && metrics.activeProb > 5;
-        const shortTermChecked = isElevated && state.selectedWorkup.indexOf("Short-Term Surveillance CT") !== -1;
-        if (shortTermChecked) {
-          const hasThreeMonthFirst =
-            milestones.length > 0 && milestones[0].startMonths === 3 && milestones[0].endMonths === 3;
-          if (!hasThreeMonthFirst) {
-            milestones = [
-              { label: "Short-Term Surveillance CT (Ordered)", intervalLabel: "+3 Months", startMonths: 3, endMonths: 3, urgent: true }
-            ].concat(milestones);
-          }
-        }
-
-        return {
-          recommendation,
-          sizeCategory,
-          milestones,
-          partSolidWarning,
-          isMultiple: mult === "multiple"
-        };
-      }
-
-      function computeTimelineEntries(guidance) {
-        const baseDate = parseISODate(state.discoveryDate);
-        const entries = [
-          {
-            isBaseline: true,
-            intervalLabel: "Baseline",
-            label: "Baseline Scan (Discovery)",
-            dateDisplay: formatDisplayDate(baseDate),
-            noteDate: formatMMDDYYYY(baseDate)
-          }
-        ];
-
-        if (!guidance || guidance.milestones.length === 0) {
-          return entries;
-        }
-
-        guidance.milestones.forEach(function (m) {
-          let dateDisplay = "";
-          if (m.customDateText) {
-            dateDisplay = m.customDateText;
-          } else if (m.startMonths === m.endMonths) {
-            const target = addMonths(baseDate, m.startMonths);
-            dateDisplay = formatDisplayDate(target);
-          } else {
-            const startD = addMonths(baseDate, m.startMonths);
-            const endD = addMonths(baseDate, m.endMonths);
-            dateDisplay = formatDisplayDate(startD) + " - " + formatDisplayDate(endD);
-          }
-          entries.push({
-            isBaseline: false,
-            optional: !!m.optional,
-            urgent: !!m.urgent,
-            intervalLabel: m.intervalLabel,
-            label: m.label,
-            dateDisplay: dateDisplay,
-            noteDate: dateDisplay
-          });
-        });
-
-        return entries;
-      }
-
-      // Strictly Plain-Text Epic EHR Note Generator
-      function getHighProbWorkupCaution(metrics) {
-        if (metrics.activeProb === null || metrics.activeProb <= 65 || state.selectedWorkup.length === 0) {
-          return null;
-        }
-        const onlyNonDefinitive = state.selectedWorkup.every(function (item) {
-          return (
-            item === "Short-Term Surveillance CT" ||
-            item === "PET/CT" ||
-            item === "Blood Markers / Biomarkers"
-          );
-        });
-        if (!onlyNonDefinitive) return null;
-        return "Caution: With a pretest malignancy probability >65%, short-term surveillance CT, PET/CT, or blood markers/biomarkers alone are not advised, as a negative or indeterminate result would not reliably exclude malignancy. Consider definitive evaluation (tissue biopsy, thoracic surgery consultation, or multidisciplinary tumor board / empiric SBRT).";
-      }
-
-      function buildEpicNote(metrics, guidance, timelineEntries) {
-        if (!metrics.canCalculateRisk || !guidance) {
-          return "";
-        }
-
-        const baseDate = parseISODate(state.discoveryDate);
-        const multLabel = state.multiplicity === "single" ? "Single" : "Multiple";
-        const typeLabel = CONSISTENCY_LABELS[state.consistency];
-
-        // Conditional 2D vs 3D size/volume string
-        let sizeStr = "";
-        if (metrics.hasVolume) {
-          sizeStr =
-            formatNumberClean(metrics.shortVal) +
-            " mm x " +
-            formatNumberClean(metrics.longVal) +
-            " mm x " +
-            formatNumberClean(metrics.thirdVal) +
-            " mm (Average: " +
-            metrics.avgDiameter +
-            " mm; Estimated Volume: " +
-            metrics.volumeMm3 +
-            " mm3)";
-        } else {
-          sizeStr =
-            formatNumberClean(metrics.shortVal) +
-            " mm x " +
-            formatNumberClean(metrics.longVal) +
-            " mm (Average: " +
-            metrics.avgDiameter +
-            " mm)";
-        }
-
-        let descriptor = "(" + multLabel + ", " + typeLabel;
-        if (state.consistency === "part-solid" && metrics.solidCompVal !== null) {
-          descriptor += "; Solid Component: " + formatNumberClean(metrics.solidCompVal) + " mm";
-        }
-        descriptor += ")";
-
-        const isElevated = metrics.activeProb > 5;
-        const riskStratLabel = isElevated ? "Elevated Risk (>5%)" : "Low Risk (<=5%)";
-
-        let managementPlan = "";
-        if (!isElevated) {
-          managementPlan = "Surveillance per Fleischner Society guidelines";
-        } else if (state.selectedWorkup.length > 0) {
-          managementPlan = "Additional workup ordered: " + state.selectedWorkup.join("; ");
-        } else {
-          managementPlan = "Additional workup recommended (elevated malignancy probability >5%)";
-        }
-
-        const lines = [];
-        lines.push("INCIDENTAL PULMONARY NODULE CLINIC EVALUATION");
-        lines.push("");
-        lines.push("Nodule Discovery Date: " + formatMMDDYYYY(baseDate));
-        lines.push("Patient & Nodule Profile:");
-        lines.push("- Age: " + formatNumberClean(metrics.age) + " years");
-        lines.push("- Smoking History: " + (state.smoker === 1 ? "Yes" : "No"));
-        lines.push("- Prior Extrathoracic Cancer (>=5 yrs): " + (state.cancer === 1 ? "Yes" : "No"));
-        lines.push("- Nodule Size: " + sizeStr + " " + descriptor);
-        lines.push("- Location: " + (state.upperLobe === 1 ? "Upper Lobe" : "Non-Upper Lobe"));
-        lines.push("- Margins: " + (state.spiculation === 1 ? "Spiculated" : "Non-spiculated"));
-        lines.push("");
-        lines.push("Malignancy Risk Assessment:");
-        lines.push("- Estimated Malignancy Risk (Mayo Model): " + metrics.mayoProb.toFixed(1) + "%");
-        if (state.petEnabled && metrics.herderProb !== null) {
-          lines.push(
-            "- Post-FDG-PET Malignancy Risk (Herder Model): " +
-            metrics.herderProb.toFixed(1) +
-            "% (" +
-            PET_POINTS[state.petUptake].label +
-            " uptake)"
-          );
-        }
-        lines.push("- Risk Stratification: " + riskStratLabel);
-        if (state.clinicalRiskOverride !== null) {
-          lines.push(
-            "- Fleischner Clinical Risk Tier: " +
-            (metrics.effectiveRiskTier === "high" ? "High Risk (Manual Override)" : "Low Risk (Manual Override)")
-          );
-        }
-        lines.push("");
-        lines.push("Guideline & Clinical Recommendations:");
-        lines.push("- Fleischner Society Recommendation: " + guidance.recommendation);
-        if (guidance.partSolidWarning) {
-          lines.push("- Part-Solid Clinical Alert: " + guidance.partSolidWarning);
-        }
-        if (guidance.isMultiple) {
-          lines.push("- Multiplicity Note: When multiple nodules are present, the most suspicious nodule guides individualized management.");
-        }
-        if (metrics.age !== null && metrics.age < 35) {
-          lines.push("- Age Note: Patient is <35 years; 2017 Fleischner guidelines are generally intended for adults >=35 years.");
-        }
-        lines.push("- Management Plan: " + managementPlan);
-        const workupCaution = getHighProbWorkupCaution(metrics);
-        if (workupCaution) {
-          lines.push("- " + workupCaution);
-        }
-        lines.push("");
-        lines.push("Recommended Imaging Timeline:");
-        lines.push("- Baseline Scan: " + formatMMDDYYYY(baseDate));
-        if (timelineEntries.length <= 1) {
-          lines.push("- Follow-Up: No routine follow-up CT required");
-        } else {
-          for (let i = 1; i < timelineEntries.length; i++) {
-            const item = timelineEntries[i];
-            lines.push("- " + item.label + " (" + item.intervalLabel + "): " + item.noteDate);
-          }
-        }
-
-        return lines.join("\n");
-      }
-
-      // UI Render Functions
-      function syncSegmentedUI(groupName, activeVal) {
-        const container = document.querySelector('[data-group="' + groupName + '"]');
-        if (!container) return;
-        const buttons = container.querySelectorAll(".seg-btn");
-        buttons.forEach(function (btn) {
-          const isMatch = btn.getAttribute("data-value") === String(activeVal);
-          btn.setAttribute("aria-checked", isMatch ? "true" : "false");
-          btn.classList.remove("active", "active-low", "active-high");
-          if (isMatch) {
-            if (groupName === "clinicalRisk") {
-              btn.classList.add(activeVal === "high" ? "active-high" : "active-low");
-            } else {
-              btn.classList.add("active");
-            }
-          }
-        });
-      }
-
-      function getToneClass(prob) {
-        if (prob <= 5) return "tone-low";
-        if (prob <= 65) return "tone-elevated";
-        return "tone-high";
-      }
-
-      function validateDimensions() {
-        const longVal = parseFloat(state.longAxis);
-        const shortVal = parseFloat(state.shortAxis);
-        const thirdVal = parseFloat(state.thirdAxis);
-        const hasLong = Number.isFinite(longVal) && longVal > 0;
-        const shortInvalid = hasLong && Number.isFinite(shortVal) && shortVal > 0 && longVal < shortVal;
-        const thirdInvalid =
-          hasLong && Number.isFinite(thirdVal) && thirdVal > 0 && longVal < thirdVal;
-
-        els.longAxis.classList.toggle("input-invalid", shortInvalid || thirdInvalid);
-        els.shortAxis.classList.toggle("input-invalid", shortInvalid);
-        els.thirdAxis.classList.toggle("input-invalid", thirdInvalid);
-
-        if (shortInvalid || thirdInvalid) {
-          const msg =
-            shortInvalid && thirdInvalid
-              ? "Long-Axis must be greater than or equal to Short-Axis and 3rd Axis."
-              : shortInvalid
-                ? "Long-Axis must be greater than or equal to Short-Axis."
-                : "Long-Axis must be greater than or equal to 3rd Axis.";
-          els.dimValidationError.textContent = msg;
-          els.dimValidationError.classList.remove("hidden");
-          els.longAxis.setCustomValidity(msg);
-        } else {
-          els.dimValidationError.textContent = "";
-          els.dimValidationError.classList.add("hidden");
-          els.longAxis.setCustomValidity("");
-        }
-      }
-
-      function render() {
-        const metrics = computeMetrics();
-        validateDimensions();
-        const guidance = getFleischnerGuidance(metrics);
-        const timelineEntries = computeTimelineEntries(guidance);
-
-        // 1. Dimension layout & readouts
-        const hasThirdAxis =
-          state.thirdAxis.trim() !== "" &&
-          Number.isFinite(parseFloat(state.thirdAxis)) &&
-          parseFloat(state.thirdAxis) > 0;
-        els.volumeReadoutRow.classList.toggle("hidden", !hasThirdAxis);
-
-        if (metrics.avgDiameter !== null) {
-          const exactAvg = ((metrics.shortVal + metrics.longVal) / 2).toFixed(1);
-          els.avgDiamReadout.textContent = metrics.avgDiameter + " mm (exact " + exactAvg + " mm)";
-        } else {
-          els.avgDiamReadout.textContent = "—";
-        }
-
-        const tierChips = els.volumeTiers.querySelectorAll(".tier-chip");
-        tierChips.forEach(function (c) { c.classList.remove("active"); });
-        if (metrics.hasVolume) {
-          els.volumeReadout.textContent = metrics.volumeMm3 + " mm³";
-          let activeTier = "gt250";
-          if (metrics.volumeMm3 < 100) activeTier = "lt100";
-          else if (metrics.volumeMm3 <= 250) activeTier = "100to250";
-          const chip = els.volumeTiers.querySelector('[data-tier="' + activeTier + '"]');
-          if (chip) chip.classList.add("active");
-        } else {
-          els.volumeReadout.textContent = "Enter all 3 axes";
-        }
-
-        // Part-solid conditional box
-        if (state.consistency === "part-solid") {
-          els.solidComponentBox.classList.remove("hidden");
-        } else {
-          els.solidComponentBox.classList.add("hidden");
-        }
-
-        // Clinical Risk Tier segmented control & hint
-        syncSegmentedUI("clinicalRisk", metrics.effectiveRiskTier);
-        if (state.clinicalRiskOverride !== null) {
-          els.resetRiskAutoBtn.classList.remove("hidden");
-          els.riskTierHint.textContent =
-            "Manual override active (" +
-            (metrics.effectiveRiskTier === "high" ? "High Risk" : "Low Risk") +
-            "). Click Reset to Auto to restore Mayo >5% auto-tiering.";
-        } else {
-          els.resetRiskAutoBtn.classList.add("hidden");
-          if (metrics.mayoProb !== null) {
-            els.riskTierHint.textContent =
-              "Auto-selected " +
-              (metrics.effectiveRiskTier === "high" ? "High Risk" : "Low Risk") +
-              " from baseline Mayo risk (" +
-              metrics.mayoProb.toFixed(1) +
-              "%). Click either option to override.";
-          } else {
-            els.riskTierHint.textContent = "Auto-selects High Risk if baseline Mayo risk >5% (or override manually).";
-          }
-        }
-
-        // PET panel
-        const petPerformed = state.petEnabled && state.petUptake !== "not_performed";
-        els.petOffHint.classList.add("hidden");
-        els.petControls.classList.remove("hidden");
-        if (petPerformed) {
-          els.activeModelTag.textContent = "Mayo Baseline + Herder Post-PET";
-        } else {
-          els.activeModelTag.textContent = "Mayo Clinic SPN Model";
-        }
-
-        // 2. Risk Score & Triage Output
-        if (!metrics.canCalculateRisk) {
-          els.riskEmptyState.classList.remove("hidden");
-          els.riskResultsContainer.classList.add("hidden");
-        } else {
-          els.riskEmptyState.classList.add("hidden");
-          els.riskResultsContainer.classList.remove("hidden");
-
-          const mayoTone = getToneClass(metrics.mayoProb);
-          els.mayoMetricBox.className = "metric-box " + mayoTone;
-          els.mayoRiskValue.textContent = metrics.mayoProb.toFixed(1) + "%";
-          els.mayoRiskSub.textContent = petPerformed
-            ? "Pre-PET baseline probability"
-            : "Active score for clinical triage";
-
-          if (petPerformed && metrics.herderProb !== null) {
-            const herderTone = getToneClass(metrics.herderProb);
-            els.herderMetricBox.classList.remove("hidden");
-            els.herderMetricBox.className = "metric-box " + herderTone;
-            els.herderRiskValue.textContent = metrics.herderProb.toFixed(1) + "%";
-            els.herderRiskSub.textContent =
-              PET_POINTS[state.petUptake].label + " FDG uptake (Active triage score)";
-          } else {
-            els.herderMetricBox.classList.add("hidden");
-          }
-
-          const clampedPct = Math.max(0, Math.min(100, metrics.activeProb));
-          els.riskBarMarker.style.left = clampedPct.toFixed(1) + "%";
-
-          const isElevated = metrics.activeProb > 5;
-          const activeTone = getToneClass(metrics.activeProb);
-          els.triageBanner.className = "triage-banner " + activeTone;
-
-          if (!isElevated) {
-            els.triageIcon.innerHTML =
-              '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
-            els.triageText.textContent =
-              "Low Probability (\u22645%) \u2014 Surveillance per Fleischner Society Guidelines";
-            els.workupPanel.classList.add("hidden");
-          } else {
-            els.triageIcon.innerHTML =
-              '<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M10.29 3.86L1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
-            els.triageText.textContent =
-              "Elevated Probability (>5%) \u2014 Additional Workup Recommended";
-            els.workupPanel.classList.remove("hidden");
-          }
-
-          const workupCaution = getHighProbWorkupCaution(metrics);
-          if (workupCaution) {
-            els.highProbWorkupCaution.textContent = workupCaution;
-            els.highProbWorkupCaution.classList.remove("hidden");
-          } else {
-            els.highProbWorkupCaution.textContent = "";
-            els.highProbWorkupCaution.classList.add("hidden");
-          }
-        }
-
-        // 3. Fleischner Guideline Card
-        if (!guidance) {
-          els.fleischnerEmptyState.classList.remove("hidden");
-          els.fleischnerResultsContainer.classList.add("hidden");
-        } else {
-          els.fleischnerEmptyState.classList.add("hidden");
-          els.fleischnerResultsContainer.classList.remove("hidden");
-
-          const pillsHtml = [
-            '<span class="meta-pill">' + (state.multiplicity === "single" ? "Single" : "Multiple") + " " + CONSISTENCY_LABELS[state.consistency] + "</span>",
-            '<span class="meta-pill">Mean: ' + metrics.avgDiameter + " mm (" + guidance.sizeCategory.replace("mm3", "mm&sup3;").replace(">=", "&ge;") + ")</span>",
-            '<span class="meta-pill ' + (metrics.effectiveRiskTier === "high" ? "risk-high" : "risk-low") + '">' +
-            (metrics.effectiveRiskTier === "high" ? "High Clinical Risk" : "Low Clinical Risk") +
-            "</span>"
-          ];
-          els.fleischnerMetaPills.innerHTML = pillsHtml.join("");
-          els.fleischnerRecText.textContent = guidance.recommendation;
-
-          if (guidance.partSolidWarning) {
-            els.partSolidAlert.textContent = guidance.partSolidWarning.replace(">=", "\u2265");
-            els.partSolidAlert.classList.remove("hidden");
-          } else {
-            els.partSolidAlert.classList.add("hidden");
-          }
-
-          if (metrics.age !== null && metrics.age < 35) {
-            els.ageAlert.textContent =
-              "Note: Patient age is " +
-              formatNumberClean(metrics.age) +
-              " years (<35). 2017 Fleischner Society guidelines generally apply to adults \u226535 years; individualize management.";
-            els.ageAlert.classList.remove("hidden");
-          } else {
-            els.ageAlert.classList.add("hidden");
-          }
-
-          if (guidance.isMultiple) {
-            els.multiplicityFootnote.classList.remove("hidden");
-          } else {
-            els.multiplicityFootnote.classList.add("hidden");
-          }
-        }
-
-        // 4. Follow-Up Timeline Graphic
-        const baseDate = parseISODate(state.discoveryDate);
-        els.timelineAnchorLabel.textContent = "Anchored to " + formatDisplayDate(baseDate);
-
-        if (!guidance) {
-          els.timelineEmptyState.classList.remove("hidden");
-          els.timelineContainer.classList.add("hidden");
-        } else {
-          els.timelineEmptyState.classList.add("hidden");
-          els.timelineContainer.classList.remove("hidden");
-
-          if (timelineEntries.length <= 1) {
-            els.timelineTrack.innerHTML =
-              '<div style="width:100%; display:flex; flex-direction:column; gap:10px;">' +
-              '<div class="timeline-track" style="padding:0;">' +
-              '<div class="timeline-node is-baseline" style="max-width:260px;">' +
-              '<div class="timeline-rail"><div class="timeline-dot"></div></div>' +
-              '<div class="timeline-card">' +
-              '<div class="timeline-interval">Baseline</div>' +
-              '<div class="timeline-label">Baseline Scan (Discovery)</div>' +
-              '<div class="timeline-date">' + timelineEntries[0].dateDisplay + "</div>" +
-              "</div></div></div>" +
-              '<div class="timeline-empty">No routine follow-up CT imaging is required based on current Fleischner Society criteria.</div>' +
-              "</div>";
-          } else {
-            const nodesHtml = timelineEntries
-              .map(function (entry) {
-                const classes = ["timeline-node"];
-                if (entry.isBaseline) classes.push("is-baseline");
-                if (entry.optional) classes.push("is-optional");
-                if (entry.urgent) classes.push("is-urgent");
-                return (
-                  '<div class="' + classes.join(" ") + '">' +
-                  '<div class="timeline-rail"><div class="timeline-dot"></div><div class="timeline-line"></div></div>' +
-                  '<div class="timeline-card">' +
-                  '<div class="timeline-interval">' + entry.intervalLabel + "</div>" +
-                  '<div class="timeline-label">' + entry.label + "</div>" +
-                  '<div class="timeline-date">' + entry.dateDisplay + "</div>" +
-                  "</div></div>"
-                );
-              })
-              .join("");
-            els.timelineTrack.innerHTML = nodesHtml;
-          }
-        }
-
-        // 5. Epic Plain-Text Note
-        if (!state.noteManuallyEdited) {
-          const generatedNote = buildEpicNote(metrics, guidance, timelineEntries);
-          els.epicNoteArea.value = generatedNote;
-          els.resyncNoteBtn.classList.add("hidden");
-          els.noteSyncStatus.textContent = "";
-        } else {
-          els.resyncNoteBtn.classList.remove("hidden");
-          els.noteSyncStatus.textContent = "Manual edits active. Click Re-sync Note to regenerate from current inputs.";
-        }
-      }
-
-      // Event Bindings
-      els.discoveryDate.value = state.discoveryDate;
-
-      els.discoveryDate.addEventListener("input", function (e) {
-        state.discoveryDate = e.target.value || getTodayISO();
-        render();
-      });
-
-      els.patientAge.addEventListener("input", function (e) {
-        state.age = e.target.value;
-        render();
-      });
-
-      els.shortAxis.addEventListener("input", function (e) {
-        state.shortAxis = e.target.value;
-        render();
-      });
-
-      els.longAxis.addEventListener("input", function (e) {
-        state.longAxis = e.target.value;
-        render();
-      });
-
-      els.thirdAxis.addEventListener("input", function (e) {
-        state.thirdAxis = e.target.value;
-        render();
-      });
-
-      els.solidComponentSize.addEventListener("input", function (e) {
-        state.solidComponentSize = e.target.value;
-        render();
-      });
-
-      // Segmented Controls delegation
-      document.querySelectorAll(".segmented").forEach(function (group) {
-        const groupName = group.getAttribute("data-group");
-        group.addEventListener("click", function (e) {
-          const btn = e.target.closest(".seg-btn");
-          if (!btn) return;
-          const val = btn.getAttribute("data-value");
-
-          if (groupName === "smoker") {
-            state.smoker = Number(val);
-            syncSegmentedUI("smoker", val);
-          } else if (groupName === "cancer") {
-            state.cancer = Number(val);
-            syncSegmentedUI("cancer", val);
-          } else if (groupName === "upperLobe") {
-            state.upperLobe = Number(val);
-            syncSegmentedUI("upperLobe", val);
-          } else if (groupName === "spiculation") {
-            state.spiculation = Number(val);
-            syncSegmentedUI("spiculation", val);
-          } else if (groupName === "consistency") {
-            state.consistency = val;
-            syncSegmentedUI("consistency", val);
-          } else if (groupName === "multiplicity") {
-            state.multiplicity = val;
-            syncSegmentedUI("multiplicity", val);
-          } else if (groupName === "clinicalRisk") {
-            state.clinicalRiskOverride = val;
-            syncSegmentedUI("clinicalRisk", val);
-          } else if (groupName === "petUptake") {
-            state.petUptake = val;
-            syncSegmentedUI("petUptake", val);
-          }
-          render();
-        });
-      });
-
-      els.resetRiskAutoBtn.addEventListener("click", function () {
-        state.clinicalRiskOverride = null;
-        render();
-      });
-
-      // Workup checkboxes
-      els.workupGrid.addEventListener("change", function (e) {
-        const cb = e.target;
-        if (cb.type !== "checkbox") return;
-        const label = cb.closest(".check-item");
-        if (label) {
-          label.classList.toggle("checked", cb.checked);
-        }
-        const checkedBoxes = els.workupGrid.querySelectorAll('input[type="checkbox"]:checked');
-        state.selectedWorkup = Array.from(checkedBoxes).map(function (el) {
-          return el.value;
-        });
-        render();
-      });
-
-      // Manual edits to Epic note
-      els.epicNoteArea.addEventListener("input", function () {
-        state.noteManuallyEdited = true;
-        els.resyncNoteBtn.classList.remove("hidden");
-        els.noteSyncStatus.textContent = "Manual edits active. Click Re-sync Note to regenerate from current inputs.";
-      });
-
-      els.resyncNoteBtn.addEventListener("click", function () {
-        state.noteManuallyEdited = false;
-        render();
-      });
-
-      // Copy to Clipboard (Clipboard API + execCommand fallback for WordPress iframes)
-      let copyToastTimer = null;
-
-      function showCopiedToast() {
-        els.copiedToast.classList.add("visible");
-        if (copyToastTimer) clearTimeout(copyToastTimer);
-        copyToastTimer = setTimeout(function () {
-          els.copiedToast.classList.remove("visible");
-        }, 2200);
-      }
-
-      function fallbackCopyText(text) {
-        const temp = document.createElement("textarea");
-        temp.value = text;
-        temp.setAttribute("readonly", "");
-        temp.style.position = "fixed";
-        temp.style.top = "-9999px";
-        temp.style.left = "-9999px";
-        document.body.appendChild(temp);
-        temp.select();
-        temp.setSelectionRange(0, temp.value.length);
-        let ok = false;
-        try {
-          ok = document.execCommand("copy");
-        } catch (err) {
-          ok = false;
-        }
-        document.body.removeChild(temp);
-        return ok;
-      }
-
-      els.copyNoteBtn.addEventListener("click", function () {
-        const text = els.epicNoteArea.value;
-        if (!text) return;
-
-        if (navigator.clipboard && typeof navigator.clipboard.writeText === "function") {
-          navigator.clipboard.writeText(text).then(
-            function () {
-              showCopiedToast();
-            },
-            function () {
-              if (fallbackCopyText(text)) showCopiedToast();
-            }
-          );
-        } else {
-          if (fallbackCopyText(text)) showCopiedToast();
-        }
-      });
-
-      // Reset / Next Patient (inline confirmation)
-      const resetConfirmGroup = document.getElementById("resetConfirmGroup");
-      const resetConfirmYes = document.getElementById("resetConfirmYes");
-      const resetConfirmNo = document.getElementById("resetConfirmNo");
-
-      function hideResetConfirm() {
-        resetConfirmGroup.style.display = "none";
-        els.resetBtn.classList.remove("hidden");
-      }
-
-      els.resetBtn.addEventListener("click", function () {
-        els.resetBtn.classList.add("hidden");
-        resetConfirmGroup.style.display = "inline-flex";
-      });
-
-      resetConfirmNo.addEventListener("click", hideResetConfirm);
-
-      resetConfirmYes.addEventListener("click", function () {
-        hideResetConfirm();
-        state = createInitialState();
-
-        els.discoveryDate.value = state.discoveryDate;
-        els.patientAge.value = "";
-        els.shortAxis.value = "";
-        els.longAxis.value = "";
-        els.thirdAxis.value = "";
-        els.solidComponentSize.value = "";
-        els.epicNoteArea.value = "";
-
-        syncSegmentedUI("smoker", 0);
-        syncSegmentedUI("cancer", 0);
-        syncSegmentedUI("upperLobe", 0);
-        syncSegmentedUI("spiculation", 0);
-        syncSegmentedUI("consistency", "solid");
-        syncSegmentedUI("multiplicity", "single");
-        syncSegmentedUI("clinicalRisk", "low");
-        syncSegmentedUI("petUptake", "not_performed");
-
-        els.workupGrid.querySelectorAll('input[type="checkbox"]').forEach(function (cb) {
-          cb.checked = false;
-          const label = cb.closest(".check-item");
-          if (label) label.classList.remove("checked");
-        });
-
-        render();
-        els.patientAge.focus();
-      });
-
-      // Initial render
-      render();
-    })();
-  </script>
 </body>
 
 </html>
