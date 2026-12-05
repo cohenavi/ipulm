@@ -1015,16 +1015,6 @@
           </svg>
           All Tools
         </a>
-        <button type="button" class="btn btn-secondary" id="btnLoadSample">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
-            stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-            <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z" />
-            <polyline points="14 2 14 8 20 8" />
-            <line x1="12" y1="18" x2="12" y2="12" />
-            <line x1="9" y1="15" x2="15" y2="15" />
-          </svg>
-          Load Sample Data
-        </button>
         <button type="button" class="btn btn-reset" id="btnReset">
           <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"
             stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
@@ -2510,63 +2500,6 @@
         btnReset.style.display = 'inline-flex';
         nextFollowupId = 1;
         state = createInitialState();
-        renderFollowupCards();
-        updateAnalytics();
-      });
-
-      document.getElementById('btnLoadSample').addEventListener('click', () => {
-        resetConfirmGroup.style.display = 'none';
-        btnReset.style.display = 'inline-flex';
-        state = {
-          baseline: {
-            id: 'baseline',
-            date: '2024-01-15',
-            type: 'Solid',
-            longAxis: '6.0',
-            shortAxis: '5.0',
-            thirdAxis: '5.2',
-            solidComponent: '',
-            volume: '',
-            location: 'RUL',
-            morphology: 'Smooth',
-            notes: 'Incidental RUL solid nodule on baseline chest CT.'
-          },
-          followups: [
-            {
-              id: 'fu-1',
-              date: '2024-07-15',
-              type: 'Solid',
-              longAxis: '7.2',
-              shortAxis: '6.0',
-              thirdAxis: '6.1',
-              solidComponent: '',
-              volume: '',
-              location: 'RUL',
-              morphology: 'Smooth',
-              notes: '6-month follow-up: mild interval growth.'
-            },
-            {
-              id: 'fu-2',
-              date: '2025-01-20',
-              type: 'Solid',
-              longAxis: '8.8',
-              shortAxis: '7.4',
-              thirdAxis: '7.5',
-              solidComponent: '',
-              volume: '',
-              location: 'RUL',
-              morphology: 'Lobulated',
-              notes: '12-month follow-up: continued growth with lobulated margin.'
-            }
-          ]
-        };
-        nextFollowupId = 3;
-        document.querySelectorAll('[data-scan="baseline"]').forEach((el) => {
-          const field = el.dataset.field;
-          if (field && Object.prototype.hasOwnProperty.call(state.baseline, field)) {
-            el.value = state.baseline[field];
-          }
-        });
         renderFollowupCards();
         updateAnalytics();
       });

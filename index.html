@@ -274,7 +274,7 @@
     .tool-card-footer {
       display: flex;
       align-items: center;
-      justify-content: space-between;
+      justify-content: flex-end;
       margin-top: 18px;
       padding-top: 14px;
       border-top: 1px solid var(--border-light);
@@ -299,26 +299,6 @@
 
     .tool-card:hover .launch-arrow {
       transform: translateX(3px);
-    }
-
-    .tool-status {
-      display: inline-flex;
-      align-items: center;
-      gap: 5px;
-      font-size: 11.5px;
-      font-weight: 600;
-      color: var(--low-text);
-      background: var(--low-bg);
-      border: 1px solid var(--low-border);
-      padding: 2px 8px;
-      border-radius: 999px;
-    }
-
-    .status-dot {
-      width: 6px;
-      height: 6px;
-      border-radius: 50%;
-      background: var(--low-dot);
     }
 
     /* Info Strip */
@@ -413,7 +393,6 @@
     <main>
       <div class="section-header">
         <h2 class="section-title">Incidental Pulmonary Nodule Program Tools</h2>
-        <span class="section-count">2 Active Tools</span>
       </div>
 
       <div class="tools-grid">
@@ -451,7 +430,6 @@
           </div>
 
           <div class="tool-card-footer">
-            <span class="tool-status"><span class="status-dot"></span>Active</span>
             <span class="launch-label">
               Open Tool
               <svg class="launch-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
@@ -497,7 +475,6 @@
           </div>
 
           <div class="tool-card-footer">
-            <span class="tool-status"><span class="status-dot"></span>Active</span>
             <span class="launch-label">
               Open Tool
               <svg class="launch-arrow" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor"
