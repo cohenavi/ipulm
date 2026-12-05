@@ -1295,9 +1295,9 @@
         </div>
         <div class="ref-block">
           <h4>Volume Doubling Time (VDT)</h4>
-          <p>Calculated for positive growth intervals (&Delta;t in days, V&sub2; &gt; V&sub1;) using the exponential
+          <p>Calculated for positive growth intervals (&Delta;t in days, V<sub>2</sub> &gt; V<sub>1</sub>) using the exponential
             Schwartz growth model:</p>
-          <code class="ref-code">VDT (days) = (&Delta;t &times; ln 2) / ln(V&sub2; / V&sub1;)</code>
+          <code class="ref-code">VDT (days) = (&Delta;t &times; ln 2) / ln(V<sub>2</sub> / V<sub>1</sub>)</code>
           <p style="margin-top:6px;">Malignant solid nodules typically exhibit VDT &lt; 400 days (often 30&ndash;400 d).
             Subsolid/GGN lesions may grow more indolently.</p>
         </div>
@@ -2301,7 +2301,9 @@
         lines.push('');
 
         series.forEach((scan, idx) => {
-          const dateStr = scan.date || 'N/A';
+          const dateStr = scan.date && /^\d{4}-\d{2}-\d{2}$/.test(scan.date)
+            ? `${scan.date.slice(5, 7)}/${scan.date.slice(8, 10)}/${scan.date.slice(0, 4)}`
+            : (scan.date || 'N/A');
           const vObj = getEffectiveVolume(scan);
           const volStr = vObj.value !== null ? `${Math.round(vObj.value)} mm³` : 'N/A';
 
@@ -2319,7 +2321,8 @@
             const cmpBase = compareScans(base, scan);
             const cmpPrior = compareScans(series[idx - 1], scan);
 
-            lines.push(`Follow-Up CT ${idx} Date: ${dateStr}`);
+            lines.push(`Follow-Up CT ${idx}`);
+            lines.push(`Date: ${dateStr}`);
             lines.push(`Attenuation: ${scan.type || 'N/A'}`);
             lines.push(`Morphology: ${scan.morphology || 'N/A'}`);
             lines.push(`Size: ${formatNoteSize(scan)}`);
