@@ -13,7 +13,7 @@ jobs:
       - name: Sync files via SSH
         uses: burnett01/rsync-deployments@7.0.2
         with:
-          switches: -avzr --delete --exclude='.git*' --exclude='.github/'
+          switches: -avzr --exclude='.git*' --exclude='.github/'
           path: ./
           remote_path: /var/www/html/
           remote_host: ${{ secrets.SERVER_HOST }}
